@@ -463,6 +463,22 @@ app.get('/api/products', async (req, res) => {
     }
 });
 
+// --- SAJIKAN FRONTEND JIKA FOLDER TERSEDIA ---
+const frontendDir = path.join(__dirname, '../frontend');
+if (fs.existsSync(frontendDir)) {
+    app.use(express.static(frontendDir));
+    app.get('/', (req, res) => {
+        res.sendFile(path.join(frontendDir, 'index.html'));
+    });
+} else {
+    app.get('/', (req, res) => {
+        res.json({
+            success: true,
+            message: 'Server KampusMarket UNJAYA berjalan!'
+        });
+    });
+}
+
 // Jalankan Server di Port 5000
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
