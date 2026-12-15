@@ -1,0 +1,435 @@
+const express = require('express');
+const cors = require('cors');
+const bcrypt = require('bcrypt');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const pool = require('./config/dbMysql');
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+// folder 'uploads' ada dan bisa diakses publik oleh frontend
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadDir));
+
+// Uji koneksi MySQL saat server menyala
+pool.getConnection()
+    .then((conn) => {
+        console.log('<--SUKSES-->Terhubung ke Database MySQL (kampus_market)');
+        conn.release();
+    })
+    .catch((err) => {
+        console.error('!GAGAL! Terkoneksi ke Database MySQL :', err.message);
+    });
+
+// --- KONFIGURASI MULTER UNTUK UPLOAD GAMBAR ---
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, uniqueSuffix + path.extname(file.originalname));
+    }
+});
+
+const upload = multer({
+    storage: storage,
+    limits: { fileSize: 2 * 1024 * 1024 }, // Max 2MB
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = /jpeg|jpg|png|webp/;
+        const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+        const mimetype = allowedTypes.test(file.mimetype);
+
+        if (mimetype && extname) {
+            return cb(null, true);
+        } else {
+            cb(new Error('Hanya file gambar (JPG, JPEG, PNG, WEBP) yang diizinkan!'));
+        }
+    }
+});
+
+// Helper memformat baris tabel products ke objek JSON yang diharapkan frontend
+function mapProductRow(row) {
+    let parsedImages = [];
+    if (row.images_json) {
+        try {
+            const arr = JSON.parse(row.images_json);
+            if (Array.isArray(arr)) parsedImages = arr;
+        } catch (_) {
+            parsedImages = [];
+        }
+    }
+    if (parsedImages.length === 0 && row.image_url) {
+        parsedImages = [row.image_url];
+    }
+
+    return {
+        id: row.id,
+        userId: row.user_id,
+        title: row.title,
+        price: Number(row.price) || 0,
+        category: row.category,
+        description: row.description || '',
+        imageUrl: row.image_url || parsedImages[0] || '',
+        imageUrls: parsedImages,
+        image: row.image_url || parsedImages[0] || '',
+        images: parsedImages,
+        seller: row.seller || 'Mahasiswa UNJAYA',
+        prodi: row.prodi || 'Sistem Informasi',
+        sellerNpm: row.seller_npm || '',
+        condition: row.condition_status || 'Kondisi baik',
+        location: row.location || 'Kampus 1 UNJAYA',
+        isNego: Boolean(row.is_nego),
+        whatsapp: row.whatsapp || '',
+        views: Number(row.views) || 14,
+        stock: Number(row.stock) || 1,
+        weight: row.weight || '500g',
+        rating: row.rating !== null ? Number(row.rating) : 4.9,
+        sold: Number(row.sold) || 0,
+        createdAt: row.created_at
+    };
+}
+
+// --- ENDPOINT API: LOGIN ---
+app.post('/api/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // Validasi ketat domain saat login
+        if (!email || !email.toLowerCase().endsWith('@student.unjaya.ac.id')) {
+            return res.status(400).json({
+                success: false,
+                message: 'Akses Ditolak: Login khusus menggunakan email @student.unjaya.ac.id'
+            });
+        }
+
+        const cleanEmail = email.toLowerCase().trim();
+        const [rows] = await pool.query('SELECT * FROM users WHERE email = ? LIMIT 1', [cleanEmail]);
+        const user = rows[0];
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: 'Email kampus tidak ditemukan atau belum terdaftar!'
+            });
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: 'Kata sandi salah!'
+            });
+        }
+
+        res.json({
+            success: true,
+            message: 'Login berhasil!',
+            user: {
+                id: user.id,
+                npm: user.npm,
+                name: user.name,
+                fakultas: user.fakultas || '',
+                prodi: user.prodi,
+                angkatan: user.angkatan || '',
+                whatsapp: user.whatsapp,
+                email: user.email
+            }
+        });
+    } catch (err) {
+        console.error('Error Login:', err.message);
+        res.status(500).json({
+            success: false,
+            message: 'Terjadi kesalahan pada server saat login.'
+        });
+    }
+});
+
+// --- ENDPOINT API: REGISTER ---
+app.post('/api/register', async (req, res) => {
+    try {
+        const { npm, name, fakultas, prodi, angkatan, whatsapp, email, password } = req.body;
+        const cleanNpm = npm ? npm.trim() : '';
+
+        // 1. Validasi Regex Format 9 Digit NPM Unjaya
+        const unjayaNpmRegex = /^\d{2}(210[2-5]|220[1-8]|320[389]|120[246]|230[1-4])(?!000)\d{3}$/;
+        if (!unjayaNpmRegex.test(cleanNpm)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Format NPM tidak valid sesuai standar resmi Unjaya.'
+            });
+        }
+
+        // 2. Validasi Domain & Sinkronisasi Email
+        if (!email || !email.toLowerCase().endsWith('@student.unjaya.ac.id')) {
+            return res.status(400).json({
+                success: false,
+                message: 'Pendaftaran wajib menggunakan email resmi @student.unjaya.ac.id'
+            });
+        }
+
+        const emailPrefix = email.split('@')[0];
+        if (emailPrefix !== cleanNpm) {
+            return res.status(400).json({
+                success: false,
+                message: 'Nama email depan harus sama persis dengan NPM!'
+            });
+        }
+
+        // 3. Ekstraksi Komponen dari 9 Digit NPM
+        const npmYear = '20' + cleanNpm.substring(0, 2);     // 2 digit awal (Tahun Angkatan)
+        const kodeJenjang = cleanNpm.substring(2, 3);        // Digit ke-3 (Jenjang: 1=D3, 2=S1, 3=Profesi)
+        const kodeFakultas = cleanNpm.substring(3, 4);       // Digit ke-4 (Fakultas: 1=FTTI, 2=FKES, 3=FES)
+        const kodeProdi = cleanNpm.substring(4, 6);          // Digit 5-6 (Kode Prodi)
+
+        // Validasi Tahun Angkatan
+        if (npmYear !== (angkatan || '').trim()) {
+            return res.status(400).json({
+                success: false,
+                message: `Validasi Gagal: Tahun angkatan pada NPM (${npmYear}) tidak cocok dengan pilihan form (${angkatan})!`
+            });
+        }
+
+        // 4. Validasi Ketat Berdasarkan Tabel Resmi UNJAYA
+        const fakultasStr = fakultas || '';
+        const prodiStr = prodi || '';
+
+        if (fakultasStr.includes('Teknik dan Teknologi Informasi')) {
+            if (kodeFakultas !== '1') {
+                return res.status(400).json({ success: false, message: 'NPM ini bukan milik Fakultas FTTI!' });
+            }
+            if (prodiStr.includes('Informatika') && kodeProdi !== '02') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Informatika (S-1)!' });
+            }
+            if (prodiStr.includes('Sistem Informasi') && kodeProdi !== '03') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Sistem Informasi (S-1)!' });
+            }
+            if (prodiStr.includes('Teknologi Informasi') && kodeProdi !== '04') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Teknologi Informasi (S-1)!' });
+            }
+            if (prodiStr.includes('Teknik Industri') && kodeProdi !== '05') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Teknik Industri (S-1)!' });
+            }
+        } else if (fakultasStr.includes('Kesehatan')) {
+            if (kodeFakultas !== '2') {
+                return res.status(400).json({ success: false, message: 'NPM ini bukan milik Fakultas Kesehatan (FKES)!' });
+            }
+            if (prodiStr.includes('Keperawatan') && !prodiStr.includes('Profesi') && kodeProdi !== '01') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Keperawatan (S-1)!' });
+            }
+            if (prodiStr.includes('Kebidanan') && prodiStr.includes('D-3') && kodeProdi !== '02') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Kebidanan (D-3)!' });
+            }
+            if (prodiStr.includes('Profesi Ners') && kodeProdi !== '03') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Pendidikan Profesi Ners!' });
+            }
+            if (prodiStr.includes('Rekam Medis') && kodeProdi !== '04') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Rekam Medis & Info Kesehatan!' });
+            }
+            if (prodiStr.includes('Farmasi') && !prodiStr.includes('Apoteker') && kodeProdi !== '05') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Farmasi (S-1)!' });
+            }
+            if (prodiStr.includes('Teknologi Bank Darah') && kodeProdi !== '06') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Teknologi Bank Darah!' });
+            }
+            if (prodiStr.includes('Profesi Bidan') && kodeProdi !== '07') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Pendidikan Profesi Bidan!' });
+            }
+            if (prodiStr.includes('Profesi Apoteker') && kodeProdi !== '08') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Pendidikan Profesi Apoteker!' });
+            }
+        } else if (fakultasStr.includes('Ekonomi dan Sosial')) {
+            if (kodeFakultas !== '3') {
+                return res.status(400).json({ success: false, message: 'NPM ini bukan milik Fakultas Ekonomi dan Sosial (FES)!' });
+            }
+            if (prodiStr.includes('Akuntansi') && kodeProdi !== '01') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Akuntansi (S-1)!' });
+            }
+            if (prodiStr.includes('Hukum') && kodeProdi !== '02') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Hukum (S-1)!' });
+            }
+            if (prodiStr.includes('Psikologi') && kodeProdi !== '03') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Psikologi (S-1)!' });
+            }
+            if (prodiStr.includes('Manajemen') && kodeProdi !== '04') {
+                return res.status(400).json({ success: false, message: 'Kode prodi pada NPM tidak cocok dengan Manajemen (S-1)!' });
+            }
+        }
+
+        // 5. Cek Duplikasi di Database MySQL
+        const cleanEmail = email.toLowerCase().trim();
+        const [existingUsers] = await pool.query(
+            'SELECT id FROM users WHERE npm = ? OR email = ? LIMIT 1',
+            [cleanNpm, cleanEmail]
+        );
+
+        if (existingUsers.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'NPM atau Email kampus ini sudah terdaftar!'
+            });
+        }
+
+        // 6. Simpan User Baru ke MySQL
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const [insertResult] = await pool.query(
+            `INSERT INTO users (npm, name, prodi, whatsapp, email, password_hash)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [
+                cleanNpm,
+                name,
+                prodiStr || 'Sistem Informasi',
+                whatsapp || null,
+                cleanEmail,
+                hashedPassword
+            ]
+        );
+
+        const createdUser = {
+            id: insertResult.insertId,
+            npm: cleanNpm,
+            name,
+            fakultas: fakultasStr,
+            prodi: prodiStr,
+            angkatan: (angkatan || '').trim(),
+            whatsapp,
+            email: cleanEmail
+        };
+
+        res.json({
+            success: true,
+            message: 'Pendaftaran berhasil!',
+            user: createdUser
+        });
+    } catch (err) {
+        console.error('Error Register:', err.message);
+        res.status(500).json({
+            success: false,
+            message: 'Terjadi kesalahan pada server.'
+        });
+    }
+});
+
+// --- ENDPOINT API: UPLOAD PRODUK BARU ---
+app.post('/api/products', upload.array('images', 4), async (req, res) => {
+    try {
+        const {
+            title,
+            price,
+            category,
+            description,
+            sellerNpm,
+            seller,
+            prodi,
+            brand,
+            kelengkapan,
+            isNego,
+            whatsapp,
+            location,
+            condition
+        } = req.body;
+
+        if (!req.files || req.files.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Foto produk wajib diunggah minimal 1 foto!'
+            });
+        }
+
+        const imagePaths = req.files.map((file) => `/uploads/${file.filename}`);
+        const numericPrice = Number(String(price || 0).replace(/\D/g, '')) || 0;
+        const isNegoFlag = isNego === 'true' || isNego === true ? 1 : 0;
+
+        // Gabungkan info tambahan ke deskripsi jika ada agar tidak hilang meski kolom terpisah belum dibuat
+        const extraNotes = [
+            brand ? `Brand: ${brand}` : '',
+            kelengkapan ? `Kelengkapan: ${kelengkapan}` : ''
+        ].filter(Boolean).join(' | ');
+        const finalDescription = extraNotes
+            ? `${description || ''}\n[${extraNotes}]`.trim()
+            : (description || '');
+
+        // Cari user_id jika sellerNpm cocok dengan akun di tabel users
+        let matchedUserId = null;
+        if (sellerNpm) {
+            const [userRows] = await pool.query(
+                'SELECT id FROM users WHERE npm = ? LIMIT 1',
+                [String(sellerNpm).trim()]
+            );
+            if (userRows.length > 0) {
+                matchedUserId = userRows[0].id;
+            }
+        }
+
+        const [insertResult] = await pool.query(
+            `INSERT INTO products (
+                user_id, title, price, category, condition_status, location, is_nego,
+                whatsapp, seller, seller_npm, prodi, description, image_url, images_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                matchedUserId,
+                title,
+                numericPrice,
+                category,
+                condition || 'Kondisi baik',
+                location || 'Kampus 1 UNJAYA',
+                isNegoFlag,
+                whatsapp || '6281234567890',
+                seller || 'Mahasiswa UNJAYA',
+                sellerNpm || null,
+                prodi || 'Sistem Informasi',
+                finalDescription,
+                imagePaths[0] || '',
+                JSON.stringify(imagePaths)
+            ]
+        );
+
+        const [rows] = await pool.query(
+            'SELECT * FROM products WHERE id = ? LIMIT 1',
+            [insertResult.insertId]
+        );
+
+        const savedProduct = rows[0] ? mapProductRow(rows[0]) : null;
+
+        res.json({
+            success: true,
+            message: 'Produk berhasil diunggah ke KampusMarket!',
+            product: savedProduct
+        });
+    } catch (err) {
+        console.error('Error Upload Produk:', err.message);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal mengunggah produk: ' + err.message
+        });
+    }
+});
+
+// --- ENDPOINT API: AMBIL SEMUA PRODUK ---
+app.get('/api/products', async (req, res) => {
+    try {
+        const [rows] = await pool.query('SELECT * FROM products ORDER BY id DESC');
+        res.json({
+            success: true,
+            products: rows.map(mapProductRow)
+        });
+    } catch (err) {
+        console.error('Error Ambil Produk:', err.message);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal memuat produk dari server.'
+        });
+    }
+});
+
+// Jalankan Server di Port 5000
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`SUKSES!--> Server Backend berjalan di http://localhost:${PORT}`);
+});

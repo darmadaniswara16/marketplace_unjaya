@@ -1,0 +1,1406 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+.km-nav-mobile-meta {
+  display: none;
+}
+
+
+
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  text-align: left !important;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Interactive & Aesthetic Multi-Layer Mesh Gradient Backgrounds */
+@keyframes kmAuroraDrift {
+  0% {
+    background-position: 0% 25%, 100% 10%, 50% 90%, 0% 0%;
+  }
+  50% {
+    background-position: 100% 65%, 15% 80%, 75% 20%, 100% 100%;
+  }
+  100% {
+    background-position: 0% 25%, 100% 10%, 50% 90%, 0% 0%;
+  }
+}
+
+.km-web-bg-dark {
+  position: relative;
+  background-color: #07140f;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 86% 26%, rgba(250, 204, 21, 0.14) 0%, transparent 44%),
+    radial-gradient(circle at 52% 88%, rgba(5, 150, 105, 0.22) 0%, transparent 52%),
+    linear-gradient(145deg, #071510 0%, #0d241b 36%, #122d22 68%, #091913 100%);
+  background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  animation: kmAuroraDrift 22s ease-in-out infinite;
+}
+
+.km-web-bg-light {
+  position: relative;
+  background-color: #f6faf7;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 88% 22%, rgba(251, 191, 36, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 48% 86%, rgba(52, 211, 153, 0.14) 0%, transparent 50%),
+    linear-gradient(145deg, #f3faf6 0%, #fdfaf2 45%, #eef7f2 80%, #f8fbf9 100%);
+  background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  animation: kmAuroraDrift 22s ease-in-out infinite;
+}
+
+.km-pointer-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.25s ease-out;
+}
+
+/* Tombol Ramah & Jelas */
+.km-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  text-decoration: none;
+}
+
+.km-btn:hover {
+  transform: translateY(-1px);
+}
+
+.km-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.km-btn-primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.26);
+}
+
+.km-btn-primary:hover {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  box-shadow: 0 10px 22px rgba(16, 185, 129, 0.36);
+}
+
+/* Menu Jenis Katalog Produk: Horizontal Scroll Satu Baris */
+.km-category-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 185, 129, 0.35) transparent;
+}
+
+.km-category-grid::-webkit-scrollbar {
+  height: 5px;
+}
+
+.km-category-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.km-category-grid::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.32);
+  border-radius: 9999px;
+}
+
+.km-category-grid .km-chip {
+  flex-shrink: 0;
+}
+
+.km-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.km-chip:hover {
+  transform: translateY(-1px);
+}
+
+/* Tombol Kembali yang Mudah Dilihat saat Hendak Keluar */
+.km-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.km-back-btn:hover {
+  transform: translateX(-2px);
+}
+
+/* Animasi Modal */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.km-modal-overlay {
+  animation: overlayFadeIn 0.18s ease-out forwards;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.km-modal-card {
+  animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Input Form */
+.km-input {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.km-input:focus {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+/* Hero dengan Latar Gedung UNJAYA Gradasi Halus */
+.km-hero-banner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-image:
+    linear-gradient(100deg, rgba(10, 26, 20, 0.90) 0%, rgba(16, 38, 28, 0.78) 50%, rgba(15, 34, 25, 0.45) 100%),
+    url('/Gedung unjaya.jpeg');
+  background-size: cover;
+  background-position: right 56%;
+  background-repeat: no-repeat;
+}
+
+/* Footer dengan Latar Gedung UNJAYA Gradasi Halus */
+.km-footer-building {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 64px;
+  background-image:
+    linear-gradient(180deg, rgba(9, 24, 18, 0.88) 0%, rgba(13, 32, 24, 0.80) 48%, rgba(7, 19, 14, 0.94) 100%),
+    url('/Gedung unjaya.jpeg');
+  background-size: cover;
+  background-position: center 54%;
+  background-repeat: no-repeat;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.km-footer-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #e2e8f0;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.18s ease, transform 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.km-footer-link:hover {
+  color: #fde047;
+  transform: translateX(3px);
+}
+
+@media (max-width: 900px) {
+  .km-navbar-inner {
+    padding: 10px 16px !important;
+    gap: 10px !important;
+  }
+  .km-hero-banner {
+    padding: 34px 16px 38px !important;
+    background-position: center center;
+  }
+  .km-section-pad {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .km-footer-inner {
+    padding: 36px 16px 26px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .km-navbar-inner {
+    padding: 12px 14px 10px !important;
+    gap: 10px !important;
+  }
+  .km-nav-brand {
+    order: 1;
+    gap: 9px !important;
+    flex-shrink: 0;
+  }
+  .km-nav-logo-img {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+  }
+  .km-nav-brand-title {
+    font-size: 16.5px !important;
+  }
+  .km-nav-brand-badge {
+    font-size: 8.5px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    letter-spacing: 0.06em !important;
+  }
+  .km-nav-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+  .km-nav-mobile-meta {
+    order: 4;
+    flex: 1 1 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .km-nav-active-dot {
+    color: #10b981;
+    font-weight: 700;
+  }
+  .km-fav-nav-btn {
+    padding: 0 9px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+  .km-theme-nav-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+  .km-nav-search {
+    order: 3;
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+  }
+  .km-guest-badge {
+    display: none !important;
+  }
+  .km-nav-btn-label {
+    display: none !important;
+  }
+  .km-user-pill-btn {
+    padding: 3px 9px 3px 4px !important;
+    gap: 5px !important;
+  }
+  .km-user-pill-avatar {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 10.5px !important;
+  }
+  .km-user-pill-name {
+    font-size: 12px !important;
+    max-width: 66px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .km-chat-nav-btn {
+    padding: 0 !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+  .km-login-nav-btn {
+    padding: 8px 13px !important;
+    font-size: 12.5px !important;
+    min-height: 36px !important;
+  }
+  .km-category-grid {
+    padding: 10px 11px !important;
+    gap: 7px !important;
+    border-radius: 16px !important;
+  }
+  .km-category-grid .km-chip {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    gap: 6px !important;
+    min-height: 36px !important;
+  }
+  .km-hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+  .km-hero-cta {
+    display: none !important;
+  }
+  .km-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .km-product-card {
+    min-height: 306px !important;
+    border-radius: 16px !important;
+  }
+  .km-product-card-img {
+    height: 154px !important;
+  }
+  .km-product-card-body {
+    padding: 11px !important;
+  }
+  .km-product-card-title {
+    font-size: 13px !important;
+    height: 35px !important;
+  }
+  .km-product-card-price {
+    font-size: 14.5px !important;
+    margin-bottom: 8px !important;
+  }
+  .km-pdp-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+  .km-pdp-main-img {
+    height: 280px !important;
+    border-radius: 18px !important;
+  }
+  .km-pdp-tabs .km-chip {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+  .km-auth-card {
+    flex-direction: column !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    border-radius: 22px !important;
+  }
+  .km-auth-aside {
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    padding: 20px 20px 18px !important;
+  }
+  .km-auth-main {
+    padding: 22px 20px 24px !important;
+    overflow-y: visible !important;
+  }
+  .km-chat-modal {
+    height: 92vh !important;
+    border-radius: 22px !important;
+  }
+  .km-chat-body {
+    flex-direction: column !important;
+  }
+  .km-chat-sidebar {
+    width: 100% !important;
+    max-height: 138px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+  }
+  .km-chat-contact-list {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding-bottom: 8px !important;
+  }
+  .km-chat-contact-item {
+    min-width: 195px !important;
+    flex-shrink: 0 !important;
+  }
+  .km-chat-bubble {
+    max-width: 86% !important;
+  }
+  .km-footer-building {
+    display: none !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .km-catalog-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .km-product-card-img {
+    height: 185px !important;
+  }
+}
+
+/* Smooth & Clean AddProductModal Polish */
+.km-sell-field {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.km-sell-field:focus {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+}
+.km-sell-pill-option {
+  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  cursor: pointer;
+}
+.km-sell-pill-option:hover {
+  transform: translateY(-1px);
+}
+.km-sell-pill-option:active {
+  transform: scale(0.98);
+}
+
+/* ================= TOKOPEDIA-INSPIRED MENU HUB & RESPONSIVE HARMONY ================= */
+.km-tokped-hub {
+  border-radius: 22px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.km-tokped-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.km-tokped-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.km-tokped-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.km-nav-tab-item.is-active {
+  padding-bottom: 14px;
+  margin-bottom: -8px;
+  border-radius: 0 !important;
+}
+
+.km-tokped-tab-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 9999px 9999px 0 0;
+  transition: background-color 0.2s ease;
+}
+
+/* Grid Ikon Kategori: 9 kolom sejajar rapi di laptop, scroll horizontal mulus di HP */
+.km-tokped-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  padding: 16px 16px 18px;
+}
+
+.km-tokped-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.km-tokped-menu-item:hover {
+  transform: translateY(-2px);
+  background-color: rgba(16, 185, 129, 0.08);
+}
+
+.km-tokped-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.km-tokped-menu-item:hover .km-tokped-icon-box {
+  transform: scale(1.05);
+}
+
+.km-tokped-menu-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 96px;
+}
+
+/* Bottom Bar Khusus Layar HP */
+.km-mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .km-tokped-menu-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 14px 12px 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .km-tokped-menu-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .km-tokped-menu-item {
+    min-width: 82px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-bottom: 68px;
+  }
+  .km-tokped-hub {
+    border-radius: 18px;
+  }
+  .km-tokped-tabs {
+    padding: 0 12px;
+    gap: 4px;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .km-tokped-tab {
+    padding: 11px 10px 10px;
+    font-size: 12.5px;
+    flex-shrink: 0;
+  }
+  .km-tokped-menu-grid {
+    padding: 12px 12px 10px;
+    gap: 6px;
+    overflow-x: auto !important;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(16, 185, 129, 0.45) transparent !important;
+  }
+  .km-tokped-menu-grid::-webkit-scrollbar {
+    display: block !important;
+    height: 4px !important;
+  }
+  .km-tokped-menu-grid::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .km-tokped-menu-grid::-webkit-scrollbar-thumb {
+    background: rgba(16, 185, 129, 0.45);
+    border-radius: 9999px;
+  }
+  .km-tokped-menu-item {
+    min-width: 76px;
+    padding: 8px 4px;
+    gap: 6px;
+    scroll-snap-align: start;
+  }
+  .km-tokped-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+  .km-tokped-menu-label {
+    font-size: 11px;
+    max-width: 76px;
+  }
+  .km-mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1260;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    height: 64px;
+    padding: 4px 4px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
+  }
+  .km-bottom-nav-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .km-bottom-sell-circle {
+    width: 34px;
+    height: 34px;
+    margin-top: -14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
+  }
+}
+
+/* Horizontal swipe rail (geser-geser bersih di HP & desktop) */
+.km-swipe-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.km-swipe-rail::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .km-tokped-tabs-meta span {
+    font-size: 10.5px !important;
+    padding: 3px 8px !important;
+  }
+}
+
+/* Sticky Header & Desktop/Mobile Navbar Alignment */
+.km-sticky-navbar {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1100 !important;
+}
+
+@media (max-width: 768px) {
+  .km-desktop-fav-tab {
+    display: none !important;
+  }
+  .km-navbar-inner {
+    flex-wrap: wrap !important;
+    padding: 10px 14px !important;
+    gap: 10px !important;
+  }
+  .km-nav-search {
+    order: 3;
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 40px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .km-profile-popover {
+    position: fixed !important;
+    top: 64px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+/* Marketplace Split-Pane Chat Responsive Rules */
+@media (max-width: 720px) {
+  .km-mp-chat-modal {
+    height: 92vh !important;
+    border-radius: 20px !important;
+  }
+  .km-mp-chat-sidebar {
+    width: 100% !important;
+    border-right: none !important;
+  }
+  .km-mp-chat-sidebar.is-hidden-mobile {
+    display: none !important;
+  }
+  .km-mp-chat-room.is-hidden-mobile {
+    display: none !important;
+  }
+  .km-mp-chat-back-btn,
+  .km-mp-chat-mobile-close {
+    display: flex !important;
+  }
+  .km-mp-wa-label {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .km-mobile-lapak-tab {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .km-header-search-subbar {
+    padding: 8px 14px !important;
+  }
+  .km-cart-subbar-btn {
+    padding: 0 12px !important;
+    height: 38px !important;
+    font-size: 12.5px !important;
+  }
+  .km-subbar-search-box {
+    height: 38px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .km-hero-jualanku-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .km-nav-search-group {
+    order: 3;
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .km-cart-subbar-btn {
+    display: none !important;
+  }
+}
+
+@keyframes kmPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.km-pop-animate {
+  animation: kmPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+
+/* ============================================================
+   TOMBOL AKSI HERO NATURAL & TIDAK KOMPUTERISTIK
+   Menempatkan Jual Sekarang & Jualanku langsung di area hero
+   ============================================================ */
+.km-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+}
+
+.km-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.km-hero-pill:hover {
+  transform: translateY(-2px);
+}
+
+.km-hero-pill:active {
+  transform: translateY(0);
+}
+
+.km-hero-pill-catalog {
+  background-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.km-hero-pill-catalog:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.km-hero-pill-sell {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  color: #052e1e;
+  border: 1px solid rgba(167, 243, 208, 0.65);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+}
+
+.km-hero-pill-sell:hover {
+  background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
+  box-shadow: 0 14px 28px rgba(16, 185, 129, 0.36);
+}
+
+.km-hero-pill-shop {
+  background-color: rgba(255, 251, 235, 0.94);
+  color: #292524;
+  border: 1px solid rgba(253, 230, 138, 0.9);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+
+.km-hero-pill-shop:hover {
+  background-color: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.km-hero-pill-shop.is-active {
+  background-color: #fbbf24;
+  color: #1c1917;
+  border-color: #f59e0b;
+}
+
+.km-hero-shop-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 7.5px;
+  border-radius: 9999px;
+  background-color: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  line-height: 1.2;
+}
+
+
+/* ============================================================
+   1. HILANGKAN PANAH SPINNER PADA INPUT HARGA
+   ============================================================ */
+.km-price-input-no-spin::-webkit-outer-spin-button,
+.km-price-input-no-spin::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.km-price-input-no-spin {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ============================================================
+   2. CUSTOM SORT FILTER DROPDOWN ("Paling Populer", dll.)
+   ============================================================ */
+.km-sort-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 11px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+
+.km-sort-trigger:hover {
+  border-color: #10b981 !important;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
+}
+
+.km-sort-trigger.is-open {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.km-sort-trigger-compact {
+  height: 34px;
+  padding: 0 12px 0 10px;
+  font-size: 12.5px;
+}
+
+.km-sort-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.km-sort-trigger-label {
+  font-weight: 500;
+  font-size: 12.5px;
+}
+
+.km-sort-trigger-value {
+  font-weight: 700;
+}
+
+.km-sort-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 248px;
+  padding: 6px;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: kmPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.km-sort-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.km-sort-option:hover {
+  background-color: rgba(16, 185, 129, 0.08);
+}
+
+.km-sort-option.is-active {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.km-sort-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.km-sort-option-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.km-sort-option-desc {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.km-sort-option-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #10b981;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   3. MENU TERPADU "JUAL BARANG" DI TOP BAR DESKTOP
+   ============================================================ */
+@media (min-width: 901px) {
+  .km-desktop-seller-trigger {
+    color: #059669;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .km-desktop-seller-trigger:hover,
+  .km-desktop-seller-trigger.is-active {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.42);
+    color: #047857;
+  }
+
+  .km-desktop-seller-trigger .km-desktop-top-badge {
+    background-color: #10b981;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 0 6px;
+    border-radius: 9999px;
+  }
+
+  .km-desktop-seller-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 278px;
+    padding: 8px;
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+    z-index: 1250;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: kmPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .km-desktop-seller-popover-header {
+    padding: 4px 10px 7px;
+    margin-bottom: 2px;
+  }
+
+  .km-desktop-seller-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .km-desktop-seller-item:hover {
+    background-color: rgba(16, 185, 129, 0.09);
+  }
+
+  .km-desktop-seller-item.is-selected {
+    background-color: rgba(245, 158, 11, 0.12);
+  }
+
+  .km-desktop-seller-item-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .km-desktop-seller-item-icon.is-primary {
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+
+  .km-desktop-seller-item-icon.is-gold {
+    background-color: rgba(245, 158, 11, 0.16);
+    color: #d97706;
+  }
+
+  .km-desktop-seller-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .km-desktop-seller-item-text strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .km-desktop-seller-item-text small {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .km-desktop-seller-count {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background-color: #fef3c7;
+    color: #b45309;
+  }
+}
+
+@keyframes kmPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .km-sort-trigger-label {
+    display: none;
+  }
+}
+
+
+/* ============================================================
+   4. PENYEMPURNAAN FILTER KATEGORI & DROPDOWN URUTKAN (DESKTOP & MOBILE)
+   ============================================================ */
+.km-tokped-menu-grid {
+  scroll-behavior: smooth;
+}
+
+.km-tokped-menu-item.is-active .km-tokped-menu-label {
+  font-weight: 800;
+}
+
+.km-cat-scroll-controls {
+  display: none !important;
+}
+
+@media (max-width: 1080px) {
+  .km-cat-scroll-controls {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .km-cat-scroll-controls {
+    display: none !important;
+  }
+  .km-tokped-tabs {
+    padding: 10px 14px !important;
+    overflow-x: visible !important;
+  }
+  .km-tokped-menu-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding: 12px 14px 14px !important;
+    scroll-padding-inline: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .km-tokped-menu-item {
+    min-width: 82px !important;
+    max-width: 86px !important;
+    padding: 9px 6px !important;
+    border-radius: 14px !important;
+    flex-shrink: 0 !important;
+  }
+  .km-sort-dropdown {
+    position: relative;
+  }
+  .km-sort-menu {
+    right: 0;
+    left: auto;
+    width: min(260px, calc(100vw - 32px));
+  }
+}
+
+
+/* KampusMarket: kartu produk lebih editorial dan nyaman dibaca */
+.km-product-card {
+  border-radius: 22px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .055);
+  background: linear-gradient(180deg, var(--km-card-top, rgba(255,255,255,.98)), var(--km-card-bottom, rgba(248,251,249,.98)));
+}
+.km-product-card-body { gap: 8px; }
+.km-card-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+  min-height: 18px; margin: 1px 0 9px;
+  color: #718078; font-size: 10.5px; line-height: 1.35;
+}
+.km-card-meta-dot { color: #a3b3aa; }
+.km-card-condition {
+  display: inline-flex; align-items: center; max-width: 48%;
+  padding: 5px 9px; border-radius: 999px;
+  background: #eff8f2; color: #28734f; border: 1px solid #d9eee0;
+  font-size: 10px; font-weight: 700; line-height: 1.2;
+}
+.km-product-card-price { letter-spacing: -.025em; }
+.km-product-card-body > div:last-child {
+  border-top: 1px solid rgba(120,145,130,.16) !important;
+}
+
+/* Biodata profil memakai baris label-nilai yang rapi dan rata kanan-kiri */
+.km-profile-biodata-row { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+.km-profile-biodata-row > span:first-child { flex:0 0 38%; text-align:left; }
+.km-profile-biodata-row > span:last-child { flex:1; text-align:right; overflow-wrap:anywhere; }
+
+/* Kategori, filter, dan kontrol urutan pada layar kecil */
+@media (max-width: 640px) {
+  .km-tokped-menu-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 9px 6px !important;
+    padding: 10px 8px !important;
+  }
+  .km-tokped-menu-item {
+    min-height: 76px; padding: 8px 3px !important;
+    border-radius: 15px; background: rgba(255,255,255,.58);
+  }
+  .km-tokped-menu-label { font-size: 10px !important; line-height: 1.2 !important; overflow-wrap:anywhere; }
+  .km-sort-trigger { min-height: 42px !important; max-width:100%; gap:6px !important; }
+  .km-sort-trigger-label { display:none !important; }
+  .km-sort-trigger-value { font-size:11.5px !important; white-space:nowrap; }
+  .km-product-card { min-height: 0 !important; border-radius: 18px !important; }
+  .km-product-card-img { height: 142px !important; }
+  .km-product-card-body { padding: 10px !important; }
+  .km-product-card-title { height: 36px !important; font-size: 12px !important; }
+  .km-card-meta { font-size: 9.5px; margin-bottom: 7px; }
+  .km-card-condition { font-size: 9px; padding: 4px 7px; }
+  .km-product-card-price { font-size: 13.5px !important; }
+  .km-profile-biodata-row { gap:10px !important; }
+}
+@media (max-width: 380px) {
+  .km-tokped-menu-grid { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
+  .km-product-card-img { height: 128px !important; }
+}
+
+
+/* Mobile: kategori/pilihan produk tampil langsung tanpa perlu menggeser. */
+@media (max-width: 640px) {
+  .km-tokped-menu-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    overflow: visible !important;
+    gap: 9px !important;
+    padding: 12px 10px !important;
+  }
+  .km-tokped-menu-item {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 78px !important;
+    scroll-snap-align: unset !important;
+  }
+  .km-tokped-menu-label { max-width: 100% !important; white-space: normal !important; }
+  .km-tokped-tabs { overflow: visible !important; flex-wrap: wrap !important; }
+  .km-sell-overlay {
+    background: radial-gradient(circle at 12% 12%, rgba(16,185,129,.22), transparent 34%), linear-gradient(135deg, rgba(4,35,27,.94), rgba(15,23,42,.92)) !important;
+    padding: 10px !important;
+  }
+  .km-sell-card {
+    background: linear-gradient(155deg, #ffffff 0%, #f0fbf5 100%) !important;
+    border: 1px solid rgba(16,185,129,.24) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 70px rgba(0,0,0,.28) !important;
+  }
+}
+.km-sell-card {
+  background-image: radial-gradient(circle at 100% 0%, rgba(16,185,129,.09), transparent 34%), linear-gradient(145deg, #ffffff, #f7fbf8) !important;
+}
+.km-auth-aside { background-position: center !important; background-size: cover !important; }
+.km-product-card { position: relative; isolation: isolate; }
+.km-product-card-img img { transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .35s ease !important; }
+.km-product-card:hover .km-product-card-img img { transform: scale(1.055); filter: saturate(1.08); }
+.km-product-card-body { padding: 15px !important; }
+.km-card-meta { gap: 7px !important; }
+.km-card-condition { max-width: 100% !important; }
+
+@media (min-width: 641px) {
+  .km-sell-card { max-width: 760px !important; padding: 30px !important; }
+  .km-sell-overlay { background: radial-gradient(circle at 15% 15%, rgba(16,185,129,.18), transparent 32%), linear-gradient(135deg, rgba(4,35,27,.88), rgba(15,23,42,.88)) !important; }
+}
