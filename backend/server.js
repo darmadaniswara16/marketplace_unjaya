@@ -4,7 +4,19 @@ const bcrypt = require('bcrypt');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const pool = require('./config/dbMysql');
+const mysql = require('mysql2/promise');
+
+const pool = mysql.createPool({
+    host: process.env.MYSQLHOST || process.env.MYSQL_HOST || 'localhost',
+    port: Number(process.env.MYSQLPORT || process.env.MYSQL_PORT || 3306),
+    user: process.env.MYSQLUSER || process.env.MYSQL_USER || 'root',
+    password: process.env.MYSQLPASSWORD || process.env.MYSQL_PASSWORD || '',
+    database: process.env.MYSQLDATABASE || process.env.MYSQL_DATABASE || 'kampus_market',
+    multipleStatements: true,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+});
 
 const app = express();
 app.use(express.json());
@@ -17,11 +29,33 @@ if (!fs.existsSync(uploadDir)) {
 }
 app.use('/uploads', express.static(uploadDir));
 
-// Uji koneksi MySQL saat server menyala
+// Auto-import kampus_market.sql jika tabel belum tersedia di database
+async function initDatabase() {
+    try {
+        const [rows] = await pool.query("SHOW TABLES LIKE 'users'");
+        if (rows.length === 0) {
+            const sqlPath = path.join(__dirname, 'kampus_market.sql');
+            if (!fs.existsSync(sqlPath)) {
+                console.warn('!PERINGATAN! File kampus_market.sql tidak ditemukan di:', sqlPath);
+                return;
+            }
+            const sql = fs.readFileSync(sqlPath, 'utf8');
+            await pool.query(sql);
+            console.log('<--SUKSES--> Database kampus_market.sql berhasil di-import otomatis!');
+        } else {
+            console.log('<--INFO--> Tabel database sudah tersedia, lewati import SQL otomatis.');
+        }
+    } catch (err) {
+        console.error('!GAGAL! Auto-import database :', err.message);
+    }
+}
+
+// Uji koneksi MySQL & jalankan auto-import saat server menyala
 pool.getConnection()
-    .then((conn) => {
+    .then(async (conn) => {
         console.log('<--SUKSES-->Terhubung ke Database MySQL (kampus_market)');
         conn.release();
+        await initDatabase();
     })
     .catch((err) => {
         console.error('!GAGAL! Terkoneksi ke Database MySQL :', err.message);
