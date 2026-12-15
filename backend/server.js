@@ -12,6 +12,7 @@ const pool = mysql.createPool({
     user: process.env.MYSQLUSER || process.env.MYSQL_USER || 'root',
     password: process.env.MYSQLPASSWORD || process.env.MYSQL_PASSWORD || '',
     database: process.env.MYSQLDATABASE || process.env.MYSQL_DATABASE || 'kampus_market',
+    allowPublicKeyRetrieval: true,
     multipleStatements: true,
     waitForConnections: true,
     connectionLimit: 10,
