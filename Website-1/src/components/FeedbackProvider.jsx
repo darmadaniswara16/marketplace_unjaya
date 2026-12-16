@@ -318,7 +318,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                     >
                         <div
                             onClick={(e) => e.stopPropagation()}
-                            className="km-pop-animate"
+                            className="km-pop-animate km-confirm-dialog"
                             style={{
                                 width: '100%',
                                 maxWidth: '416px',
@@ -331,6 +331,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                             }}
                         >
                             <div
+                                className="km-confirm-header"
                                 style={{
                                     height: '86px',
                                     background: isDarkMode
@@ -387,6 +388,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                             </div>
 
                             <div
+                                className="km-confirm-icon"
                                 style={{
                                     width: '60px',
                                     height: '60px',
@@ -406,7 +408,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                                 <IconComp size={26} />
                             </div>
 
-                            <div style={{ padding: '0 24px 24px', textAlign: 'center' }}>
+                            <div className="km-confirm-content" style={{ padding: '0 24px 24px', textAlign: 'center' }}>
                                 <h3
                                     className="font-display"
                                     style={{
@@ -432,7 +434,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                                     {dialog.message}
                                 </p>
 
-                                <div style={{ display: 'flex', gap: '10px' }}>
+                                <div className="km-confirm-actions" style={{ display: 'flex', gap: '10px' }}>
                                     {dialog.cancelText && (
                                         <button
                                             type="button"

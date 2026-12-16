@@ -11,7 +11,7 @@ export default function ProductCatalog({
     onToggleWishlist
 }) {
     return (
-        <div className="km-section-pad" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 32px 48px' }}>
+        <div className="km-section-pad km-product-catalog" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 32px 48px' }}>
             {products.length === 0 ? (
                 <div style={{
                     backgroundColor: theme.surfaceBg,
@@ -57,7 +57,7 @@ export default function ProductCatalog({
                     {products.map((item) => {
                         const pid = String(item.id || item._id);
                         return (
-                            <ProductCard
+                    <ProductCard
                                 key={pid}
                                 item={item}
                                 onClick={onSelectProduct}

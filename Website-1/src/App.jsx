@@ -400,6 +400,8 @@ function getTimeGreeting() {
 function AppContent() {
   const isDarkMode = false;
   const { showToast, showPopup, showConfirm } = useFeedback();
+  const PRODUCT_STORAGE_KEY = 'kampus_market_local_products';
+  const normalizeText = (value) => String(value || '').trim().toLowerCase();
   const getProductKey = (item) => String(item?._id || item?.id || '');
   const BLOCKED_PRODUCT_SIGNATURES = new Set([
     'buku::445000::cdvsdvsdd',
@@ -421,6 +423,31 @@ function AppContent() {
 
   const getProductSignature = (item) =>
     `${(item?.title || '').trim().toLowerCase()}::${String(item?.price || '').replace(/\D/g, '')}::${(item?.sellerEmail || item?.seller || '').trim().toLowerCase()}`;
+
+  const readLocalProducts = () => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY) || '[]');
+      return Array.isArray(stored) ? stored : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const mergeUniqueProducts = (...groups) => {
+    const result = [];
+    const seenKeys = new Set();
+    const seenSignatures = new Set();
+    groups.flat().forEach((product) => {
+      if (!product) return;
+      const key = getProductKey(product);
+      const signature = getProductSignature(product);
+      if ((key && seenKeys.has(key)) || (signature && seenSignatures.has(signature))) return;
+      if (key) seenKeys.add(key);
+      if (signature) seenSignatures.add(signature);
+      result.push(product);
+    });
+    return result;
+  };
 
   const [deletedProductIds, setDeletedProductIds] = useState(() => {
     try {
@@ -467,6 +494,7 @@ function AppContent() {
     document.addEventListener('mousedown', handleClickOutsideMenus);
     return () => document.removeEventListener('mousedown', handleClickOutsideMenus);
   }, []);
+
   const [memberTab, setMemberTab] = useState('semua');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isMobileView, setIsMobileView] = useState(() =>
@@ -481,6 +509,12 @@ function AppContent() {
       return [];
     }
   });
+
+  useEffect(() => {
+    // Filter harga hanya relevan di katalog utama; tutup saat berpindah fitur.
+    setIsSortMenuOpen(false);
+    setIsFeatureSortMenuOpen(false);
+  }, [memberTab]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -592,6 +626,8 @@ function AppContent() {
     return {
       ...item,
       id: item._id || item.id || Date.now(),
+      sellerEmail: item.sellerEmail || item.seller_email || item.email || '',
+      sellerNpm: item.sellerNpm || item.seller_npm || '',
       image: fullImageUrl,
       images: formattedImages.length > 0 ? formattedImages : [fullImageUrl],
       seller: item.seller || item.sellerNpm || 'Mahasiswa UNJAYA',
@@ -614,10 +650,11 @@ function AppContent() {
     } catch {}
     const delSet = new Set(latestDel.map(String));
     const isNotDeleted = (p) => !isBlockedProduct(p) && !delSet.has(getProductKey(p)) && !delSet.has(getProductSignature(p));
+    const localProducts = readLocalProducts().map(formatProductFromBackend).filter(isNotDeleted);
     try {
       const response = await fetch('http://localhost:5000/api/products');
       const data = await response.json();
-      if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+      if (data.success && Array.isArray(data.products)) {
         const backendItems = data.products
           .map(formatProductFromBackend)
           .filter(isNotDeleted);
@@ -625,12 +662,12 @@ function AppContent() {
         const extras = DEFAULT_PRODUCTS.filter(
           (p) => !existingTitles.has(p.title.toLowerCase()) && isNotDeleted(p)
         );
-        setProducts([...backendItems, ...extras]);
+        setProducts(mergeUniqueProducts(localProducts, backendItems, extras));
       } else {
-        setProducts(DEFAULT_PRODUCTS.filter(isNotDeleted));
+        setProducts(mergeUniqueProducts(localProducts, DEFAULT_PRODUCTS.filter(isNotDeleted)));
       }
     } catch {
-      setProducts(DEFAULT_PRODUCTS.filter(isNotDeleted));
+      setProducts(mergeUniqueProducts(localProducts, DEFAULT_PRODUCTS.filter(isNotDeleted)));
     }
   };
 
@@ -717,9 +754,18 @@ function AppContent() {
         ...formatProductFromBackend(newProductFromBackend),
         seller: currentUser?.name || newProductFromBackend.seller || 'Mahasiswa UNJAYA',
         sellerEmail: currentUser?.email || '',
+        sellerNpm: currentUser?.npm || newProductFromBackend.sellerNpm || newProductFromBackend.seller_npm || '',
+        userId: currentUser?.id || newProductFromBackend.userId || newProductFromBackend.user_id || null,
         prodi: currentUser?.prodi || newProductFromBackend.prodi || 'Sistem Informasi (S-1)'
       };
-      setProducts((prev) => [enriched, ...prev]);
+      const nextProducts = mergeUniqueProducts([enriched], products);
+      setProducts(nextProducts);
+      try {
+        const localProducts = mergeUniqueProducts([enriched], readLocalProducts());
+        localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(localProducts.slice(0, 60)));
+      } catch {}
+      setSelectedCategory('Semua');
+      setSearchTerm('');
       setMemberTab('iklan_saya');
     } else {
       fetchProducts();
@@ -806,9 +852,17 @@ function AppContent() {
 
   const isMyProduct = (item) => {
     if (!currentUser) return false;
+    const itemEmail = normalizeText(item.sellerEmail || item.seller_email);
+    const userEmail = normalizeText(currentUser.email);
+    const itemNpm = String(item.sellerNpm || item.seller_npm || '').trim();
+    const userNpm = String(currentUser.npm || '').trim();
+    const itemUserId = String(item.userId || item.user_id || '').trim();
+    const userId = String(currentUser.id || '').trim();
     return (
-      (item.sellerEmail && item.sellerEmail === currentUser.email) ||
-      (item.seller && currentUser.name && item.seller.toLowerCase() === currentUser.name.toLowerCase())
+      (itemEmail && userEmail && itemEmail === userEmail) ||
+      (itemNpm && userNpm && itemNpm === userNpm) ||
+      (itemUserId && userId && itemUserId === userId) ||
+      (item.seller && currentUser.name && normalizeText(item.seller) === normalizeText(currentUser.name))
     );
   };
 
@@ -828,7 +882,7 @@ function AppContent() {
         (item.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (item.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (item.description || '').toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === 'Semua' || item.category === selectedCategory;
+      const matchesCategory = selectedCategory === 'Semua' || normalizeText(item.category) === normalizeText(selectedCategory);
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
@@ -1725,9 +1779,9 @@ function AppContent() {
                         }}
                       >
                         {[
-                          { value: 'terbaru', label: 'Terbaru', desc: 'Baru saja diposting mahasiswa' },
-                          { value: 'termurah', label: 'Harga Terendah', desc: 'Mulai dari harga paling hemat' },
-                          { value: 'termahal', label: 'Harga Tertinggi', desc: 'Mulai dari harga tertinggi' }
+                          { value: 'terbaru', label: 'Terbaru', desc: 'Paling baru' },
+                          { value: 'termurah', label: 'Termurah', desc: 'Paling hemat' },
+                          { value: 'termahal', label: 'Termahal', desc: 'Harga tertinggi' }
                         ].map((opt) => {
                           const active = sortBy === opt.value;
                           return (
@@ -1796,7 +1850,7 @@ function AppContent() {
                 </button>
 
                 {filteredProducts.length > 0 && (
-                  <div ref={featureSortMenuRef} className="km-sort-dropdown" style={{ position: 'relative' }}>
+                  <div ref={featureSortMenuRef} className="km-sort-dropdown km-feature-sort-control" style={{ position: 'relative' }}>
                     <button
                       type="button"
                       onClick={() => setIsFeatureSortMenuOpen((prev) => !prev)}
@@ -1832,9 +1886,9 @@ function AppContent() {
                         }}
                       >
                         {[
-                          { value: 'terbaru', label: 'Terbaru', desc: 'Baru saja diposting' },
-                          { value: 'termurah', label: 'Harga Terendah', desc: 'Harga paling hemat' },
-                          { value: 'termahal', label: 'Harga Tertinggi', desc: 'Harga tertinggi' }
+                          { value: 'terbaru', label: 'Terbaru', desc: 'Paling baru' },
+                          { value: 'termurah', label: 'Termurah', desc: 'Paling hemat' },
+                          { value: 'termahal', label: 'Termahal', desc: 'Harga tertinggi' }
                         ].map((opt) => {
                           const active = sortBy === opt.value;
                           return (

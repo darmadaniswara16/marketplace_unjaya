@@ -107,6 +107,7 @@ function mapProductRow(row) {
     return {
         id: row.id,
         userId: row.user_id,
+        sellerEmail: row.seller_email || row.email || '',
         title: row.title,
         price: Number(row.price) || 0,
         category: row.category,
@@ -426,7 +427,10 @@ app.post('/api/products', upload.array('images', 4), async (req, res) => {
         );
 
         const [rows] = await pool.query(
-            'SELECT * FROM products WHERE id = ? LIMIT 1',
+            `SELECT p.*, u.email AS seller_email
+             FROM products p
+             LEFT JOIN users u ON u.id = p.user_id
+             WHERE p.id = ? LIMIT 1`,
             [insertResult.insertId]
         );
 
@@ -449,7 +453,12 @@ app.post('/api/products', upload.array('images', 4), async (req, res) => {
 // --- ENDPOINT API: AMBIL SEMUA PRODUK ---
 app.get('/api/products', async (req, res) => {
     try {
-        const [rows] = await pool.query('SELECT * FROM products ORDER BY id DESC');
+        const [rows] = await pool.query(`
+            SELECT p.*, u.email AS seller_email
+            FROM products p
+            LEFT JOIN users u ON u.id = p.user_id
+            ORDER BY p.id DESC
+        `);
         res.json({
             success: true,
             products: rows.map(mapProductRow)

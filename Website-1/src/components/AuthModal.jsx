@@ -315,16 +315,16 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         {
             id: 'verified',
             icon: <IconShieldCheck size={19} />,
-            iconBg: 'rgba(110, 231, 183, 0.18)',
-            iconColor: '#6ee7b7',
+            iconBg: 'rgba(226, 232, 240, 0.12)',
+            iconColor: '#dbeafe',
             title: 'Eksklusif Civitas UNJAYA',
             subtitle: 'Terhubung aman dengan sesama mahasiswa aktif'
         },
         {
             id: 'friendly',
             icon: <IconHandshake size={19} />,
-            iconBg: 'rgba(253, 224, 71, 0.18)',
-            iconColor: '#fde047',
+            iconBg: 'rgba(226, 232, 240, 0.12)',
+            iconColor: '#e2e8f0',
             title: 'Hemat & Bisa Nego Santai',
             subtitle: 'Ketemuan langsung (COD) di area Kampus 1 & 2'
         }

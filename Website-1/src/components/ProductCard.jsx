@@ -13,6 +13,16 @@ export default function ProductCard({ item, onClick, theme, currentUser, isWishl
         (item.sellerEmail && item.sellerEmail === currentUser.email) ||
         (item.seller && currentUser.name && item.seller.toLowerCase() === currentUser.name.toLowerCase())
     );
+    const shortCondition = String(item.condition || 'Preloved')
+        .replace(/\s*\([^)]*\)/g, '')
+        .replace('Sangat Baik', 'Sangat baik')
+        .replace('Seperti Baru', 'Seperti baru')
+        .replace('Baik', 'Baik')
+        .trim();
+    const shortDescription = String(item.description || 'Barang terawat dan siap digunakan.')
+        .replace(/\s+/g, ' ')
+        .replace(/\[[^\]]*\]/g, '')
+        .trim();
 
     return (
         <div
@@ -48,6 +58,8 @@ export default function ProductCard({ item, onClick, theme, currentUser, isWishl
                     alt={item.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.35s ease' }}
                 />
+
+                {Number(item.stock || 0) > 0 && <span className="km-product-card-stock">Tersedia</span>}
 
                 {/* Kanan Atas: Tombol Simpan */}
                 {!isOwner && onToggleWishlist && (
@@ -112,14 +124,15 @@ export default function ProductCard({ item, onClick, theme, currentUser, isWishl
                         <span className="km-card-meta-dot">•</span>
                         <span>{item.location || 'Area Kampus UNJAYA'}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                    <div className="km-product-card-price-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
                         <div className="font-display km-product-card-price" style={{ fontSize: '16.5px', fontWeight: '800', color: theme.accentGreen, margin: 0 }}>
                             Rp{Number(String(item.price || 0).replace(/\./g, '')).toLocaleString('id-ID')}
                         </div>
                         <span className="km-card-condition">
-                            {item.condition || 'Preloved'}
+                            {shortCondition}
                         </span>
                     </div>
+                    <p className="km-card-description">{shortDescription}</p>
                 </div>
 
                 {/* Footer Penjual */}
