@@ -49,6 +49,11 @@ export default function ProductCard({ item, onClick, theme, currentUser, isWishl
                     style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.35s ease' }}
                 />
 
+                <div className="km-product-card-topline">
+                    <span className="km-product-card-category">{item.category || 'Preloved'}</span>
+                    {Number(item.stock || 0) > 0 && <span className="km-product-card-stock">Tersedia</span>}
+                </div>
+
                 {/* Kanan Atas: Tombol Simpan */}
                 {!isOwner && onToggleWishlist && (
                     <button
@@ -112,7 +117,7 @@ export default function ProductCard({ item, onClick, theme, currentUser, isWishl
                         <span className="km-card-meta-dot">•</span>
                         <span>{item.location || 'Area Kampus UNJAYA'}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                    <div className="km-product-card-price-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
                         <div className="font-display km-product-card-price" style={{ fontSize: '16.5px', fontWeight: '800', color: theme.accentGreen, margin: 0 }}>
                             Rp{Number(String(item.price || 0).replace(/\./g, '')).toLocaleString('id-ID')}
                         </div>
