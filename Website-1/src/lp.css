@@ -1,3 +1,28 @@
+.lp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:14px}
+.lp-card{background:#fff;border:1px solid #e6e2d8;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0;transition:border-color .2s,box-shadow .2s}
+.lp-card:hover{border-color:#2f7d5b;box-shadow:0 8px 20px #1c33281a}
+.lp-card-img{position:relative;aspect-ratio:4/3;background:#eef0ea}
+.lp-card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lp-card-img button{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:#fffffff0;color:#1e3a2d;display:grid;place-items:center;cursor:pointer}
+.lp-card-img button.is-saved{background:#256b4c;color:#fff}
+.lp-card-body{padding:10px 11px 11px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.lp-card-body>*{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-card-body h4{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.35;height:2.7em;color:#1e293b}
+.lp-card-body strong{font-size:16px;color:#1f5c41}
+.lp-card-body span{font-size:11.5px;color:#7a5b12}
+.lp-card-body small{font-size:11px;color:#64748b}
+.lp-card-seller{border-top:1px solid #eeeae0;padding-top:6px;margin-top:3px!important}
+.lp-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px;font-size:12.5px;color:#475569}
+.lp-pager button{padding:9px 14px;border-radius:10px;border:1px solid #cfd8d1;background:#fff;color:#1f5c41;font-weight:700;cursor:pointer}
+.lp-pager button:disabled{opacity:.4;cursor:default}
+/* kartu seragam */
+.lp-grid{grid-auto-rows:1fr}
+.lp-card-img{flex:none}
+.lp-card-img img{position:absolute;inset:0}
+.lp-card-cat{position:absolute;left:8px;bottom:8px;width:28px;height:28px;border-radius:9px;background:#ffffffd9;color:#1f5c41;display:grid;place-items:center}
+.lp-card-body{flex:1}
+.lp-card-seller{display:flex;align-items:center;gap:6px;margin-top:auto!important}
+.lp-card-seller i{flex:none;width:20px;height:20px;border-radius:50%;background:#e3efe7;color:#1f5c41;display:grid;place-items:center}
 /* profil */
 *:has(+ .km-profile-info-card){background:radial-gradient(circle at 85% 0,#e3bc5555,transparent 55%),linear-gradient(150deg,#103627,#2a6b4d)!important;border-radius:26px!important;border:1px solid #ffffff40!important;box-shadow:0 14px 30px #10362733}
 .km-profile-biodata-row{padding:6px 0;border-bottom:1px solid #1036270f}
@@ -16,6 +41,11 @@
 .lp-forgot li{width:26px;height:5px;border-radius:9px;background:#cfd8d1}.lp-forgot li.on{background:#1f5c41}
 @media(max-width:640px){.km-tokped-menu-grid::-webkit-scrollbar{display:none!important}}
 
+/* kampus & penjual di kartu */
+.lp-card-loc{display:flex;align-items:center;gap:4px;color:#1f5c41!important;font-weight:600}
+.lp-card-loc svg{flex:none}
+.lp-card-seller{background:#1f5c41;color:#fff!important;border:0!important;border-radius:10px;padding:6px 8px!important;font-weight:600}
+.lp-card-seller i{background:#e3bc55;color:#14321f}
 /* alert isian */
 .lp-invalid{border-color:#c0473d!important;box-shadow:0 0 0 3px #c0473d2b!important;animation:lpShake .3s}
 .lp-tip,.lp-error{background:#fff1ef;border:1px solid #efb3ac;border-left:4px solid #c0473d;color:#8f2f27;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;text-align:left}

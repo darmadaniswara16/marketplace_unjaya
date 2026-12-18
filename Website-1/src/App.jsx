@@ -401,8 +401,6 @@ function getTimeGreeting() {
 function AppContent() {
   const isDarkMode = false;
   const { showToast, showPopup, showConfirm } = useFeedback();
-  const PRODUCT_STORAGE_KEY = 'kampus_market_local_products';
-  const normalizeText = (value) => String(value || '').trim().toLowerCase();
   const getProductKey = (item) => String(item?._id || item?.id || '');
   const BLOCKED_PRODUCT_SIGNATURES = new Set([
     'buku::445000::cdvsdvsdd',
@@ -424,31 +422,6 @@ function AppContent() {
 
   const getProductSignature = (item) =>
     `${(item?.title || '').trim().toLowerCase()}::${String(item?.price || '').replace(/\D/g, '')}::${(item?.sellerEmail || item?.seller || '').trim().toLowerCase()}`;
-
-  const readLocalProducts = () => {
-    try {
-      const stored = JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY) || '[]');
-      return Array.isArray(stored) ? stored : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const mergeUniqueProducts = (...groups) => {
-    const result = [];
-    const seenKeys = new Set();
-    const seenSignatures = new Set();
-    groups.flat().forEach((product) => {
-      if (!product) return;
-      const key = getProductKey(product);
-      const signature = getProductSignature(product);
-      if ((key && seenKeys.has(key)) || (signature && seenSignatures.has(signature))) return;
-      if (key) seenKeys.add(key);
-      if (signature) seenSignatures.add(signature);
-      result.push(product);
-    });
-    return result;
-  };
 
   const [deletedProductIds, setDeletedProductIds] = useState(() => {
     try {
@@ -510,12 +483,6 @@ function AppContent() {
       return [];
     }
   });
-
-  useEffect(() => {
-    // Filter harga hanya relevan di katalog utama; tutup saat berpindah fitur.
-    setIsSortMenuOpen(false);
-    setIsFeatureSortMenuOpen(false);
-  }, [memberTab]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -649,11 +616,10 @@ function AppContent() {
     } catch {}
     const delSet = new Set(latestDel.map(String));
     const isNotDeleted = (p) => !isBlockedProduct(p) && !delSet.has(getProductKey(p)) && !delSet.has(getProductSignature(p));
-    const localProducts = readLocalProducts().map(formatProductFromBackend).filter(isNotDeleted);
     try {
       const response = await fetch('http://localhost:5000/api/products');
       const data = await response.json();
-      if (data.success && Array.isArray(data.products)) {
+      if (data.success && Array.isArray(data.products) && data.products.length > 0) {
         const backendItems = data.products
           .map(formatProductFromBackend)
           .filter(isNotDeleted);
@@ -661,12 +627,12 @@ function AppContent() {
         const extras = DEFAULT_PRODUCTS.filter(
           (p) => !existingTitles.has(p.title.toLowerCase()) && isNotDeleted(p)
         );
-        setProducts(mergeUniqueProducts(localProducts, backendItems, extras));
+        setProducts([...backendItems, ...extras]);
       } else {
-        setProducts(mergeUniqueProducts(localProducts, DEFAULT_PRODUCTS.filter(isNotDeleted)));
+        setProducts(DEFAULT_PRODUCTS.filter(isNotDeleted));
       }
     } catch {
-      setProducts(mergeUniqueProducts(localProducts, DEFAULT_PRODUCTS.filter(isNotDeleted)));
+      setProducts(DEFAULT_PRODUCTS.filter(isNotDeleted));
     }
   };
 
@@ -883,7 +849,7 @@ function AppContent() {
         (item.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (item.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (item.description || '').toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === 'Semua' || normalizeText(item.category) === normalizeText(selectedCategory);
+      const matchesCategory = selectedCategory === 'Semua' || item.category === selectedCategory;
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
