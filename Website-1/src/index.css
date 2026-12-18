@@ -57,7 +57,7 @@ h1, h2, h3, h4, .font-display {
   position: relative;
   background-color: #07140f;
   background-image:
-    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 14% 18%, rgba(47, 125, 91, 0.24) 0%, transparent 46%),
     radial-gradient(circle at 86% 26%, rgba(250, 204, 21, 0.14) 0%, transparent 44%),
     radial-gradient(circle at 52% 88%, rgba(5, 150, 105, 0.22) 0%, transparent 52%),
     linear-gradient(145deg, #071510 0%, #0d241b 36%, #122d22 68%, #091913 100%);
@@ -69,9 +69,9 @@ h1, h2, h3, h4, .font-display {
   position: relative;
   background-color: #f6faf7;
   background-image:
-    radial-gradient(circle at 12% 16%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 12% 16%, rgba(47, 125, 91, 0.16) 0%, transparent 45%),
     radial-gradient(circle at 88% 22%, rgba(251, 191, 36, 0.18) 0%, transparent 46%),
-    radial-gradient(circle at 48% 86%, rgba(52, 211, 153, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 48% 86%, rgba(90, 158, 124, 0.14) 0%, transparent 50%),
     linear-gradient(145deg, #f3faf6 0%, #fdfaf2 45%, #eef7f2 80%, #f8fbf9 100%);
   background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
   animation: kmAuroraDrift 22s ease-in-out infinite;
@@ -109,15 +109,15 @@ h1, h2, h3, h4, .font-display {
 }
 
 .km-btn-primary {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%);
   color: #ffffff;
   border: none;
-  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.26);
+  box-shadow: 0 6px 18px rgba(47, 125, 91, 0.26);
 }
 
 .km-btn-primary:hover {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-  box-shadow: 0 10px 22px rgba(16, 185, 129, 0.36);
+  background: linear-gradient(135deg, #5a9e7c 0%, #2f7d5b 100%);
+  box-shadow: 0 10px 22px rgba(47, 125, 91, 0.36);
 }
 
 /* Menu Jenis Katalog Produk: Horizontal Scroll Satu Baris */
@@ -133,7 +133,7 @@ h1, h2, h3, h4, .font-display {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: rgba(16, 185, 129, 0.35) transparent;
+  scrollbar-color: rgba(47, 125, 91, 0.35) transparent;
 }
 
 .km-category-grid::-webkit-scrollbar {
@@ -145,7 +145,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 .km-category-grid::-webkit-scrollbar-thumb {
-  background: rgba(16, 185, 129, 0.32);
+  background: rgba(47, 125, 91, 0.32);
   border-radius: 9999px;
 }
 
@@ -227,8 +227,8 @@ h1, h2, h3, h4, .font-display {
 }
 
 .km-input:focus {
-  border-color: #10b981 !important;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  border-color: #2f7d5b !important;
+  box-shadow: 0 0 0 3px rgba(47, 125, 91, 0.16);
 }
 
 /* Hero dengan Latar Gedung UNJAYA Gradasi Halus */
@@ -338,7 +338,7 @@ h1, h2, h3, h4, .font-display {
     color: #94a3b8;
   }
   .km-nav-active-dot {
-    color: #10b981;
+    color: #2f7d5b;
     font-weight: 700;
   }
   .km-fav-nav-btn {
@@ -505,8 +505,8 @@ h1, h2, h3, h4, .font-display {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 .km-sell-field:focus {
-  border-color: #10b981 !important;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+  border-color: #2f7d5b !important;
+  box-shadow: 0 0 0 3px rgba(47, 125, 91, 0.16) !important;
 }
 .km-sell-pill-option {
   transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
@@ -596,7 +596,7 @@ h1, h2, h3, h4, .font-display {
 
 .km-tokped-menu-item:hover {
   transform: translateY(-2px);
-  background-color: rgba(16, 185, 129, 0.08);
+  background-color: rgba(47, 125, 91, 0.08);
 }
 
 .km-tokped-icon-box {
@@ -671,8 +671,8 @@ h1, h2, h3, h4, .font-display {
     gap: 6px;
     overflow-x: auto !important;
     scroll-snap-type: x proximity;
-    scrollbar-width: thin !important;
-    scrollbar-color: rgba(16, 185, 129, 0.45) transparent !important;
+    scrollbar-width: none !important;
+    scrollbar-color: rgba(47, 125, 91, 0.45) transparent !important;
   }
   .km-tokped-menu-grid::-webkit-scrollbar {
     display: block !important;
@@ -682,7 +682,7 @@ h1, h2, h3, h4, .font-display {
     background: transparent;
   }
   .km-tokped-menu-grid::-webkit-scrollbar-thumb {
-    background: rgba(16, 185, 129, 0.45);
+    background: rgba(47, 125, 91, 0.45);
     border-radius: 9999px;
   }
   .km-tokped-menu-item {
@@ -734,12 +734,12 @@ h1, h2, h3, h4, .font-display {
     height: 34px;
     margin-top: -14px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.38);
+    box-shadow: 0 6px 16px rgba(47, 125, 91, 0.38);
   }
 }
 
@@ -924,15 +924,15 @@ h1, h2, h3, h4, .font-display {
 }
 
 .km-hero-pill-sell {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  background: linear-gradient(135deg, #5a9e7c 0%, #2f7d5b 100%);
   color: #052e1e;
   border: 1px solid rgba(167, 243, 208, 0.65);
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+  box-shadow: 0 10px 24px rgba(47, 125, 91, 0.28);
 }
 
 .km-hero-pill-sell:hover {
-  background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
-  box-shadow: 0 14px 28px rgba(16, 185, 129, 0.36);
+  background: linear-gradient(135deg, #86b89d 0%, #2f7d5b 100%);
+  box-shadow: 0 14px 28px rgba(47, 125, 91, 0.36);
 }
 
 .km-hero-pill-shop {
@@ -997,12 +997,12 @@ h1, h2, h3, h4, .font-display {
 }
 
 .km-sort-trigger:hover {
-  border-color: #10b981 !important;
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
+  border-color: #2f7d5b !important;
+  box-shadow: 0 6px 16px rgba(47, 125, 91, 0.12);
 }
 
 .km-sort-trigger.is-open {
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 0 3px rgba(47, 125, 91, 0.16);
 }
 
 .km-sort-trigger-compact {
@@ -1018,8 +1018,8 @@ h1, h2, h3, h4, .font-display {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  background: rgba(47, 125, 91, 0.12);
+  color: #256b4c;
   flex-shrink: 0;
 }
 
@@ -1063,11 +1063,11 @@ h1, h2, h3, h4, .font-display {
 }
 
 .km-sort-option:hover {
-  background-color: rgba(16, 185, 129, 0.08);
+  background-color: rgba(47, 125, 91, 0.08);
 }
 
 .km-sort-option.is-active {
-  background-color: rgba(16, 185, 129, 0.12);
+  background-color: rgba(47, 125, 91, 0.12);
 }
 
 .km-sort-option-copy {
@@ -1095,7 +1095,7 @@ h1, h2, h3, h4, .font-display {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background-color: #10b981;
+  background-color: #2f7d5b;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -1108,23 +1108,23 @@ h1, h2, h3, h4, .font-display {
    ============================================================ */
 @media (min-width: 901px) {
   .km-desktop-seller-trigger {
-    color: #059669;
+    color: #256b4c;
     padding: 3px 10px;
     border-radius: 9999px;
-    background: rgba(16, 185, 129, 0.08);
-    border: 1px solid rgba(16, 185, 129, 0.22);
+    background: rgba(47, 125, 91, 0.08);
+    border: 1px solid rgba(47, 125, 91, 0.22);
     transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   }
 
   .km-desktop-seller-trigger:hover,
   .km-desktop-seller-trigger.is-active {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: rgba(16, 185, 129, 0.42);
+    background: rgba(47, 125, 91, 0.15);
+    border-color: rgba(47, 125, 91, 0.42);
     color: #047857;
   }
 
   .km-desktop-seller-trigger .km-desktop-top-badge {
-    background-color: #10b981;
+    background-color: #2f7d5b;
     color: #ffffff;
     font-size: 10.5px;
     font-weight: 800;
@@ -1167,7 +1167,7 @@ h1, h2, h3, h4, .font-display {
   }
 
   .km-desktop-seller-item:hover {
-    background-color: rgba(16, 185, 129, 0.09);
+    background-color: rgba(47, 125, 91, 0.09);
   }
 
   .km-desktop-seller-item.is-selected {
@@ -1185,8 +1185,8 @@ h1, h2, h3, h4, .font-display {
   }
 
   .km-desktop-seller-item-icon.is-primary {
-    background-color: rgba(16, 185, 129, 0.14);
-    color: #059669;
+    background-color: rgba(47, 125, 91, 0.14);
+    color: #256b4c;
   }
 
   .km-desktop-seller-item-icon.is-gold {
@@ -1403,4 +1403,20 @@ h1, h2, h3, h4, .font-display {
 @media (min-width: 641px) {
   .km-sell-card { max-width: 760px !important; padding: 30px !important; }
   .km-sell-overlay { background: radial-gradient(circle at 15% 15%, rgba(16,185,129,.18), transparent 32%), linear-gradient(135deg, rgba(4,35,27,.88), rgba(15,23,42,.88)) !important; }
+}
+
+/* Profile identity and readable biodata */
+.km-mobile-profile-sheet { background-image: radial-gradient(ellipse at 95% 0%, rgba(16,185,129,.12), transparent 38%) !important; }
+.km-mobile-profile-sheet .km-profile-info-card { box-shadow: 0 8px 24px rgba(15,23,42,.06); padding: 18px !important; gap: 0 !important; }
+.km-profile-biodata-row { padding: 11px 0; border-bottom: 1px solid rgba(148,163,184,.18); font-size: 13px; }
+.km-profile-biodata-row:last-child { border-bottom: 0; }
+.km-profile-biodata-row > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.km-mobile-profile-sheet > div:nth-child(2) { background-image: radial-gradient(circle at 90% 10%, rgba(52,211,153,.25), transparent 42%), linear-gradient(135deg,#064e3b,#065f46) !important; padding: 26px 18px !important; }
+.km-mobile-profile-sheet button { transition: transform .18s ease; }
+.km-mobile-profile-sheet button:active { transform: scale(.96); }
+@media (max-width: 640px) {
+  /* Fixed to viewport so ancestor overflow cannot clip sorting choices. */
+  .km-sort-menu { position: fixed !important; top: auto !important; bottom: 76px !important; left: 12px !important; right: 12px !important; width: auto !important; max-width: none !important; flex-direction: row !important; overflow-x: auto !important; scroll-snap-type: x mandatory; padding: 10px !important; z-index: 1500 !important; }
+  .km-sort-option { flex: 0 0 150px !important; scroll-snap-align: start; min-height: 66px; }
+  .km-product-card-body { padding: 10px !important; }
 }

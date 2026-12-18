@@ -148,9 +148,10 @@ export function IconMessageCircle({ size = 17 }) {
 export function IconShoppingCart({ size = 17 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="21" r="1" />
-      <circle cx="20" cy="21" r="1" />
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+      <path d="M2.5 3.5h2.4l2.1 10.6a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 1.95-1.55L20.5 7.5H5.6" />
+      <path d="M10 10.5h6" />
+      <circle cx="9.5" cy="19.5" r="1.5" fill="currentColor" />
+      <circle cx="17" cy="19.5" r="1.5" fill="currentColor" />
     </svg>
   );
 }

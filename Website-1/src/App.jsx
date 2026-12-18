@@ -468,7 +468,6 @@ function AppContent() {
     document.addEventListener('mousedown', handleClickOutsideMenus);
     return () => document.removeEventListener('mousedown', handleClickOutsideMenus);
   }, []);
-
   const [memberTab, setMemberTab] = useState('semua');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isMobileView, setIsMobileView] = useState(() =>
@@ -719,7 +718,7 @@ function AppContent() {
     showToast({
       type: 'info',
       title: 'Kamu telah keluar dari akun',
-      message: 'Sampai jumpa kembali di KampusMarket UNJAYA!'
+      message: 'Sampai jumpa kembali di LanjutPakai UNJAYA!'
     });
   };
 
@@ -817,7 +816,7 @@ function AppContent() {
     navBorder: isDarkMode ? 'rgba(255, 255, 255, 0.10)' : '#e6dfd1',
     textMain: isDarkMode ? '#f8fafc' : '#1e293b',
     textMuted: isDarkMode ? '#a8bfb4' : '#64748b',
-    accentGreen: isDarkMode ? '#34d399' : '#059669',
+    accentGreen: isDarkMode ? '#5a9e7c' : '#256b4c',
     accentGold: isDarkMode ? '#fbbf24' : '#d97706',
     dropdownBg: isDarkMode ? '#12261d' : '#ffffff'
   };
@@ -913,8 +912,8 @@ function AppContent() {
         className="km-pointer-glow"
         style={{
           background: isDarkMode
-            ? `radial-gradient(620px circle at ${pointerPos.x}% ${pointerPos.y}%, rgba(52, 211, 153, 0.13), rgba(251, 191, 36, 0.05) 42%, transparent 72%)`
-            : `radial-gradient(620px circle at ${pointerPos.x}% ${pointerPos.y}%, rgba(16, 185, 129, 0.12), rgba(251, 191, 36, 0.09) 42%, transparent 72%)`
+            ? `radial-gradient(620px circle at ${pointerPos.x}% ${pointerPos.y}%, rgba(90, 158, 124, 0.13), rgba(251, 191, 36, 0.05) 42%, transparent 72%)`
+            : `radial-gradient(620px circle at ${pointerPos.x}% ${pointerPos.y}%, rgba(47, 125, 91, 0.12), rgba(251, 191, 36, 0.09) 42%, transparent 72%)`
         }}
       />
 
@@ -956,22 +955,18 @@ function AppContent() {
             style={{ display: 'flex', alignItems: 'center', gap: '11px', cursor: 'pointer', flexShrink: 0 }}
           >
             <img
-              src="/unjaya-marketplace-logo.png"
-              alt="Logo UNJAYA Marketplace"
+              src="/lp-logo.png"
+              alt="Logo LanjutPakai"
               className="km-nav-logo-img"
-              style={{
-                width: '40px', height: '40px', borderRadius: '12px',
-                objectFit: 'cover',
-                boxShadow: '0 4px 12px rgba(16, 185, 129, 0.24)'
-              }}
+              style={{ width: '46px', height: '46px', objectFit: 'contain' }}
             />
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
-              <span className="font-display km-nav-brand-title" style={{ fontSize: '19px', fontWeight: '800', color: theme.textMain, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
-                Kampus<span style={{ color: theme.accentGreen }}>Market</span>
+              <span className="font-display km-nav-brand-title lp-brand" style={{ fontSize: '19px', fontWeight: '800', color: '#ffffff', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+                Lanjut<span style={{ color: '#e3bc55' }}>Pakai</span>
               </span>
-              <span className="km-nav-brand-badge" style={{
+              <span className="km-nav-brand-badge lp-brand-sub" style={{
                 marginTop: '2px',
-                color: theme.accentGold,
+                color: '#bfe0cc',
                 fontSize: '9.5px',
                 fontWeight: '800',
                 letterSpacing: '0.07em',
@@ -1055,9 +1050,9 @@ function AppContent() {
                 height: '40px',
                 padding: '0 12px',
                 borderRadius: '9999px',
-                backgroundColor: memberTab === 'tersimpan' ? '#10b981' : theme.cardBg,
+                backgroundColor: memberTab === 'tersimpan' ? '#2f7d5b' : theme.cardBg,
                 color: memberTab === 'tersimpan' ? '#ffffff' : theme.textMain,
-                border: `1px solid ${memberTab === 'tersimpan' ? '#10b981' : theme.border}`,
+                border: `1px solid ${memberTab === 'tersimpan' ? '#2f7d5b' : theme.border}`,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
@@ -1075,7 +1070,7 @@ function AppContent() {
                   borderRadius: '9999px',
                   backgroundColor: memberTab === 'tersimpan'
                     ? 'rgba(255, 255, 255, 0.22)'
-                    : (isDarkMode ? 'rgba(52, 211, 153, 0.18)' : '#ecfdf5'),
+                    : (isDarkMode ? 'rgba(90, 158, 124, 0.18)' : '#ecfdf5'),
                   color: memberTab === 'tersimpan' ? '#ffffff' : theme.accentGreen
                 }}
               >
@@ -1120,7 +1115,7 @@ function AppContent() {
                   ) : (
                     <div className="km-user-pill-avatar" style={{
                       width: '30px', height: '30px', borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
+                      background: 'linear-gradient(135deg, #5a9e7c 0%, #256b4c 100%)',
                       color: '#062016', fontWeight: '800', fontSize: '11.5px',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       flexShrink: 0
@@ -1175,14 +1170,14 @@ function AppContent() {
                                 width: '52px',
                                 height: '52px',
                                 borderRadius: '50%',
-                                background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
+                                background: 'linear-gradient(135deg, #5a9e7c 0%, #256b4c 100%)',
                                 color: '#062016',
                                 fontWeight: '800',
                                 fontSize: '18px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                border: '2px solid rgba(52, 211, 153, 0.45)'
+                                border: '2px solid rgba(90, 158, 124, 0.45)'
                               }}
                             >
                               {getUserInitials(currentUser)}
@@ -1361,10 +1356,10 @@ function AppContent() {
               className="km-btn km-chat-nav-btn"
               style={{
                 background: currentUser
-                  ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 150, 105, 0.12) 100%)'
+                  ? 'linear-gradient(135deg, rgba(47, 125, 91, 0.18) 0%, rgba(5, 150, 105, 0.12) 100%)'
                   : theme.cardBg,
                 color: currentUser ? theme.accentGreen : theme.textMain,
-                border: `1px solid ${currentUser ? 'rgba(16, 185, 129, 0.45)' : theme.border}`,
+                border: `1px solid ${currentUser ? 'rgba(47, 125, 91, 0.45)' : theme.border}`,
                 height: '38px',
                 padding: '0 13px',
                 borderRadius: '9999px',
@@ -1374,7 +1369,7 @@ function AppContent() {
                 fontSize: '13px',
                 fontWeight: '700'
               }}
-            >
+             data-lp="chat">
               <IconMessageCircle size={16} />
               <span className="km-nav-btn-label">Chat</span>
             </button>
@@ -1419,7 +1414,7 @@ function AppContent() {
                 width: '360px',
                 height: '360px',
                 borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(52, 211, 153, 0.22) 0%, rgba(52, 211, 153, 0) 70%)',
+                background: 'radial-gradient(circle, rgba(90, 158, 124, 0.22) 0%, rgba(90, 158, 124, 0) 70%)',
                 pointerEvents: 'none'
               }}
             />
@@ -1446,7 +1441,7 @@ function AppContent() {
               <div>
                 <div style={{
                   display: 'inline-block',
-                  color: '#fef08a',
+                  color: '#f0dca0',
                   fontSize: '14.5px',
                   fontWeight: '600',
                   marginBottom: '10px',
@@ -1468,7 +1463,7 @@ function AppContent() {
                 }}>
                   Temukan{' '}
                   <span style={{
-                    background: 'linear-gradient(135deg, #fde047 0%, #fbbf24 100%)',
+                    background: 'linear-gradient(135deg, #e3bc55 0%, #fbbf24 100%)',
                     color: '#14221b',
                     padding: '2px 13px',
                     borderRadius: '13px',
@@ -1568,7 +1563,7 @@ function AppContent() {
                         fontSize: '11.5px',
                         fontWeight: '700',
                         color: theme.accentGreen,
-                        backgroundColor: isDarkMode ? 'rgba(16, 185, 129, 0.14)' : '#ecfdf5',
+                        backgroundColor: isDarkMode ? 'rgba(47, 125, 91, 0.14)' : '#ecfdf5',
                         padding: '3px 10px',
                         borderRadius: '9999px'
                       }}
@@ -1586,8 +1581,8 @@ function AppContent() {
                           fontSize: '11.5px',
                           fontWeight: '700',
                           color: theme.accentGreen,
-                          backgroundColor: isDarkMode ? 'rgba(16, 185, 129, 0.14)' : '#ecfdf5',
-                          border: '1px solid rgba(16, 185, 129, 0.25)',
+                          backgroundColor: isDarkMode ? 'rgba(47, 125, 91, 0.14)' : '#ecfdf5',
+                          border: '1px solid rgba(47, 125, 91, 0.25)',
                           borderRadius: '9999px',
                           padding: '4px 11px',
                           cursor: 'pointer'
@@ -1644,7 +1639,7 @@ function AppContent() {
                 </div>
 
                 {/* Baris Shortcut Kategori (Grid 9 Kolom Rapi di Desktop & Horizontal Scroll Snap di Mobile) */}
-                <div ref={categoryRailRef} className="km-tokped-menu-grid">
+                <div ref={categoryRailRef} className="km-tokped-menu-grid" onScroll={(e) => { const el = e.currentTarget; el.parentElement.style.setProperty('--lp-pos', el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)); }}>
                   {CATEGORY_NAMES.map((catName) => {
                     const active = selectedCategory === catName;
                     return (
@@ -1656,17 +1651,17 @@ function AppContent() {
                         className={`km-tokped-menu-item ${active ? 'is-active' : ''}`}
                         style={{
                           color: active ? theme.accentGreen : theme.textMain,
-                          backgroundColor: active ? (isDarkMode ? 'rgba(16, 185, 129, 0.14)' : '#ecfdf5') : 'transparent',
-                          border: `1px solid ${active ? 'rgba(16, 185, 129, 0.38)' : 'transparent'}`
+                          backgroundColor: active ? (isDarkMode ? 'rgba(47, 125, 91, 0.14)' : '#ecfdf5') : 'transparent',
+                          border: `1px solid ${active ? 'rgba(47, 125, 91, 0.38)' : 'transparent'}`
                         }}
                       >
                         <div
                           className="km-tokped-icon-box"
                           style={{
-                            backgroundColor: active ? '#10b981' : '#f1f5f3',
+                            backgroundColor: active ? '#2f7d5b' : '#f1f5f3',
                             color: active ? '#ffffff' : theme.accentGreen,
-                            border: `1px solid ${active ? '#10b981' : theme.border}`,
-                            boxShadow: active ? '0 6px 14px rgba(16, 185, 129, 0.28)' : 'none'
+                            border: `1px solid ${active ? '#2f7d5b' : theme.border}`,
+                            boxShadow: active ? '0 6px 14px rgba(47, 125, 91, 0.28)' : 'none'
                           }}
                         >
                           {getCategoryIcon(catName, 20)}
@@ -1676,6 +1671,7 @@ function AppContent() {
                     );
                   })}
                 </div>
+                <div className="lp-scrollbar" aria-hidden="true"><i /></div>
               </div>
 
               {/* Header Katalog Beranda & Urutan */}
@@ -1731,7 +1727,7 @@ function AppContent() {
                       style={{
                         backgroundColor: theme.surfaceBg,
                         color: theme.textMain,
-                        border: `1px solid ${isSortMenuOpen ? '#10b981' : theme.border}`
+                        border: `1px solid ${isSortMenuOpen ? '#2f7d5b' : theme.border}`
                       }}
                     >
                       <span className="km-sort-trigger-icon">
@@ -1758,9 +1754,9 @@ function AppContent() {
                         }}
                       >
                         {[
-                          { value: 'terbaru', label: 'Terbaru', desc: 'Paling baru' },
-                          { value: 'termurah', label: 'Termurah', desc: 'Paling hemat' },
-                          { value: 'termahal', label: 'Termahal', desc: 'Harga tertinggi' }
+                          { value: 'terbaru', label: 'Terbaru', desc: 'Baru saja diposting mahasiswa' },
+                          { value: 'termurah', label: 'Harga Terendah', desc: 'Mulai dari harga paling hemat' },
+                          { value: 'termahal', label: 'Harga Tertinggi', desc: 'Mulai dari harga tertinggi' }
                         ].map((opt) => {
                           const active = sortBy === opt.value;
                           return (
@@ -1776,7 +1772,7 @@ function AppContent() {
                               className={`km-sort-option ${active ? 'is-active' : ''}`}
                             >
                               <div className="km-sort-option-copy">
-                                <span className="km-sort-option-title" style={{ color: active ? '#059669' : theme.textMain }}>
+                                <span className="km-sort-option-title" style={{ color: active ? '#256b4c' : theme.textMain }}>
                                   {opt.label}
                                 </span>
                                 <span className="km-sort-option-desc" style={{ color: theme.textMuted }}>
@@ -1799,9 +1795,9 @@ function AppContent() {
             </>
             ) : (
             /* Header Minimalis & Ergonomis Halaman Fitur (Keranjang Belanja & Jualanku) */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="lp-fpage" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {/* Breadcrumb / Tombol Kembali Ringkas */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div className="lp-fhead" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -1829,7 +1825,7 @@ function AppContent() {
                 </button>
 
                 {filteredProducts.length > 0 && (
-                  <div ref={featureSortMenuRef} className="km-sort-dropdown km-feature-sort-control" style={{ position: 'relative' }}>
+                  <div ref={featureSortMenuRef} className="km-sort-dropdown" style={{ position: 'relative' }}>
                     <button
                       type="button"
                       onClick={() => setIsFeatureSortMenuOpen((prev) => !prev)}
@@ -1839,7 +1835,7 @@ function AppContent() {
                       style={{
                         backgroundColor: theme.surfaceBg,
                         color: theme.textMain,
-                        border: `1px solid ${isFeatureSortMenuOpen ? '#10b981' : theme.border}`
+                        border: `1px solid ${isFeatureSortMenuOpen ? '#2f7d5b' : theme.border}`
                       }}
                     >
                       <span className="km-sort-trigger-icon">
@@ -1865,9 +1861,9 @@ function AppContent() {
                         }}
                       >
                         {[
-                          { value: 'terbaru', label: 'Terbaru', desc: 'Paling baru' },
-                          { value: 'termurah', label: 'Termurah', desc: 'Paling hemat' },
-                          { value: 'termahal', label: 'Termahal', desc: 'Harga tertinggi' }
+                          { value: 'terbaru', label: 'Terbaru', desc: 'Baru saja diposting' },
+                          { value: 'termurah', label: 'Harga Terendah', desc: 'Harga paling hemat' },
+                          { value: 'termahal', label: 'Harga Tertinggi', desc: 'Harga tertinggi' }
                         ].map((opt) => {
                           const active = sortBy === opt.value;
                           return (
@@ -1883,7 +1879,7 @@ function AppContent() {
                               className={`km-sort-option ${active ? 'is-active' : ''}`}
                             >
                               <div className="km-sort-option-copy">
-                                <span className="km-sort-option-title" style={{ color: active ? '#059669' : theme.textMain }}>
+                                <span className="km-sort-option-title" style={{ color: active ? '#256b4c' : theme.textMain }}>
                                   {opt.label}
                                 </span>
                                 <span className="km-sort-option-desc" style={{ color: theme.textMuted }}>
@@ -1906,7 +1902,7 @@ function AppContent() {
 
               {/* Kartu Utama Header Fitur Satu Baris */}
               <div
-                className="km-feature-head"
+                className="lp-fcard km-feature-head"
                 style={{
                   background: memberTab === 'iklan_saya'
                     ? (isDarkMode
@@ -1931,12 +1927,12 @@ function AppContent() {
                       height: '48px',
                       borderRadius: '15px',
                       backgroundColor: memberTab === 'tersimpan'
-                        ? (isDarkMode ? 'rgba(16, 185, 129, 0.16)' : '#ecfdf5')
+                        ? (isDarkMode ? 'rgba(47, 125, 91, 0.16)' : '#ecfdf5')
                         : (isDarkMode ? 'rgba(251, 191, 36, 0.16)' : '#fef3c7'),
                       border: `1px solid ${memberTab === 'tersimpan'
-                        ? (isDarkMode ? 'rgba(52, 211, 153, 0.35)' : '#a7f3d0')
+                        ? (isDarkMode ? 'rgba(90, 158, 124, 0.35)' : '#a7f3d0')
                         : (isDarkMode ? 'rgba(251, 191, 36, 0.35)' : '#fde68a')}`,
-                      color: memberTab === 'tersimpan' ? '#10b981' : '#f59e0b',
+                      color: memberTab === 'tersimpan' ? '#2f7d5b' : '#f59e0b',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1965,7 +1961,7 @@ function AppContent() {
                     type="button"
                     onClick={handleSellClick}
                     className="km-btn km-btn-primary"
-                    style={{ padding: '11px 20px', fontSize: '13.5px', boxShadow: '0 8px 20px rgba(16, 185, 129, 0.25)' }}
+                    style={{ padding: '11px 20px', fontSize: '13.5px', boxShadow: '0 8px 20px rgba(47, 125, 91, 0.25)' }}
                   >
                     <IconPlus size={16} />
                     <span>Jual Barang Baru</span>
@@ -1983,7 +1979,7 @@ function AppContent() {
                         borderRadius: '9999px',
                         border: '1px solid #a7f3d0',
                         backgroundColor: '#ecfdf5',
-                        color: '#059669',
+                        color: '#256b4c',
                         fontSize: '12.5px',
                         fontWeight: '700',
                         cursor: 'pointer'
@@ -2021,7 +2017,7 @@ function AppContent() {
                     borderRadius: '18px',
                     backgroundColor: memberTab === 'tersimpan' ? '#ecfdf5' : '#fef3c7',
                     border: `1px solid ${memberTab === 'tersimpan' ? '#a7f3d0' : '#fde68a'}`,
-                    color: memberTab === 'tersimpan' ? '#059669' : '#d97706',
+                    color: memberTab === 'tersimpan' ? '#256b4c' : '#d97706',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -2108,20 +2104,20 @@ function AppContent() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <img
-                  src="/unjaya-marketplace-logo.png"
-                  alt="Logo UNJAYA Marketplace"
+                  src="/lp-logo.png"
+                  alt="Logo LanjutPakai"
                   style={{
                     width: '38px', height: '38px', borderRadius: '11px',
                     objectFit: 'cover'
                   }}
                 />
-                <span className="font-display" style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff' }}>
-                  Kampus<span style={{ color: '#34d399' }}>Market</span>
+                <span className="font-display lp-brand" style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff' }}>
+                  Lanjut<span style={{ color: '#e3bc55' }}>Pakai</span>
                 </span>
               </div>
 
               <p style={{ margin: 0, fontSize: '13.5px', color: '#f1f5f9', lineHeight: '1.65', maxWidth: '300px' }}>
-                Ruang jual beli barang preloved sesama mahasiswa <strong style={{ color: '#fde047', fontWeight: '600' }}>UNJAYA</strong>.
+                Ruang jual beli barang preloved sesama mahasiswa <strong style={{ color: '#e3bc55', fontWeight: '600' }}>UNJAYA</strong>.
               </p>
 
               <div style={{
@@ -2130,7 +2126,7 @@ function AppContent() {
                 gap: '7px',
                 backgroundColor: 'rgba(255, 255, 255, 0.10)',
                 border: '1px solid rgba(255, 255, 255, 0.18)',
-                color: '#fef08a',
+                color: '#f0dca0',
                 padding: '6px 14px',
                 borderRadius: '9999px',
                 fontSize: '12px',
@@ -2198,7 +2194,7 @@ function AppContent() {
               </h4>
               <div className="km-warm-pill-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '9px' }}>
-                  <span style={{ color: '#34d399', marginTop: '2px', flexShrink: 0 }}>
+                  <span style={{ color: '#5a9e7c', marginTop: '2px', flexShrink: 0 }}>
                     <IconMapPin size={15} />
                   </span>
                   <div style={{ fontSize: '12.5px', lineHeight: '1.5' }}>
@@ -2210,7 +2206,7 @@ function AppContent() {
                 <div style={{ height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.12)' }} />
 
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '9px' }}>
-                  <span style={{ color: '#fde047', marginTop: '2px', flexShrink: 0 }}>
+                  <span style={{ color: '#e3bc55', marginTop: '2px', flexShrink: 0 }}>
                     <IconMapPin size={15} />
                   </span>
                   <div style={{ fontSize: '12.5px', lineHeight: '1.5' }}>
@@ -2232,7 +2228,7 @@ function AppContent() {
             fontSize: '12.5px',
             color: '#cbd5e1'
           }}>
-            <span>© {new Date().getFullYear()} KampusMarket UNJAYA</span>
+            <span>© {new Date().getFullYear()} LanjutPakai UNJAYA</span>
           </div>
         </div>
       </footer>
@@ -2484,6 +2480,7 @@ function AppContent() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="km-bottom-nav-item"
+          data-active={!isUserMenuOpen && !selectedProduct && memberTab === 'semua'}
           style={{
             color: !isUserMenuOpen && !selectedProduct && memberTab === 'semua' ? theme.accentGreen : theme.textMuted
           }}
@@ -2502,6 +2499,7 @@ function AppContent() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="km-bottom-nav-item"
+          data-active={!isUserMenuOpen && !selectedProduct && memberTab === 'tersimpan'}
           style={{
             color: !isUserMenuOpen && !selectedProduct && memberTab === 'tersimpan' ? theme.accentGreen : theme.textMuted
           }}
@@ -2544,6 +2542,7 @@ function AppContent() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="km-bottom-nav-item"
+          data-active={!isUserMenuOpen && !selectedProduct && memberTab === 'iklan_saya'}
           style={{
             color: !isUserMenuOpen && !selectedProduct && memberTab === 'iklan_saya' ? theme.accentGreen : theme.textMuted
           }}
@@ -2563,6 +2562,7 @@ function AppContent() {
             setIsUserMenuOpen((prev) => !prev);
           }}
           className="km-bottom-nav-item"
+          data-active={isUserMenuOpen}
           style={{
             color: isUserMenuOpen ? theme.accentGreen : theme.textMuted
           }}

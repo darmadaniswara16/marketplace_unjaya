@@ -4,7 +4,7 @@ function InfoModal({ isOpen, onClose, isDarkMode = false }) {
     const borderCol = isDarkMode ? '#234735' : '#d1fae5';
     const textMain = isDarkMode ? '#f0fdf4' : '#0f172a';
     const textMuted = isDarkMode ? '#cbd5e1' : '#475569';
-    const titleCol = isDarkMode ? '#facc15' : '#047857';
+    const titleCol = isDarkMode ? '#d4a935' : '#047857';
 
     return (
         <div
@@ -39,7 +39,7 @@ function InfoModal({ isOpen, onClose, isDarkMode = false }) {
                     Informasi Fungsi Aplikasi
                 </h3>
                 <p style={{ fontSize: '13.5px', color: textMuted, lineHeight: '1.62', margin: 0 }}>
-                    <strong style={{ color: textMain }}>KampusMarket</strong> adalah platform jual beli barang preloved khusus civitas akademika UNJAYA. Memastikan keamanan transaksi antar mahasiswa melalui verifikasi KTM &amp; Wajah otomatis serta kategori produk yang terstruktur.
+                    <strong style={{ color: textMain }}>LanjutPakai</strong> adalah platform jual beli barang preloved khusus civitas akademika UNJAYA. Memastikan keamanan transaksi antar mahasiswa melalui verifikasi KTM &amp; Wajah otomatis serta kategori produk yang terstruktur.
                 </p>
                 <button
                     type="button"

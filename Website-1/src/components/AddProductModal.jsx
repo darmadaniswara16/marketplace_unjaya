@@ -80,9 +80,9 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
             textMain: '#f8fafc',
             textSoft: '#cbd5e1',
             textMuted: '#94a3b8',
-            accent: '#10b981',
-            accentSoft: 'rgba(16, 185, 129, 0.14)',
-            accentText: '#6ee7b7',
+            accent: '#2f7d5b',
+            accentSoft: 'rgba(47, 125, 91, 0.14)',
+            accentText: '#86b89d',
             divider: 'rgba(255, 255, 255, 0.08)'
         }
         : {
@@ -94,7 +94,7 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
             textMain: '#0f172a',
             textSoft: '#334155',
             textMuted: '#64748b',
-            accent: '#059669',
+            accent: '#256b4c',
             accentSoft: '#ecfdf5',
             accentText: '#047857',
             divider: '#edf2f7'
@@ -244,7 +244,7 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
         const confirmed = await showConfirm({
             badge: 'Konfirmasi Penayangan',
             title: 'Tayangkan barang sekarang?',
-            message: `Pastikan foto, harga, dan detail "${formData.title}" sudah benar. Barang akan ditampilkan di katalog KampusMarket dan dapat dihubungi calon pembeli.`,
+            message: `Pastikan foto, harga, dan detail "${formData.title}" sudah benar. Barang akan ditampilkan di katalog LanjutPakai dan dapat dihubungi calon pembeli.`,
             confirmText: 'Ya, Tayangkan',
             cancelText: 'Periksa Kembali'
         });

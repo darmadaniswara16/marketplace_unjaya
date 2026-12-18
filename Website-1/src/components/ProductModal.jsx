@@ -22,7 +22,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
             return;
         }
         const phone = product.whatsapp || '6281234567890';
-        const text = `Halo kak ${product.seller || ''}, saya mahasiswa UNJAYA tertarik dengan barang *${product.title}* (Rp ${Number(product.price || 0).toLocaleString('id-ID')}) di KampusMarket. Apakah masih tersedia?`;
+        const text = `Halo kak ${product.seller || ''}, saya mahasiswa UNJAYA tertarik dengan barang *${product.title}* (Rp ${Number(product.price || 0).toLocaleString('id-ID')}) di LanjutPakai. Apakah masih tersedia?`;
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
     };
 
@@ -134,7 +134,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
                         <button
                             onClick={handleBuyOrChat}
                             style={{
-                                backgroundColor: '#10b981', color: '#ffffff', border: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                                backgroundColor: '#2f7d5b', color: '#ffffff', border: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                                 padding: '12px', borderRadius: '10px', fontWeight: '800', fontSize: '13.5px', cursor: 'pointer'
                             }}
                         >

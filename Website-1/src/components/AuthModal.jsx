@@ -99,7 +99,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
 
         if (hasLetter && hasNumber && hasSymbol && pwd.length >= 8) {
-            return { text: 'Sandi sangat kuat & aman', color: '#059669', level: 3 };
+            return { text: 'Sandi sangat kuat & aman', color: '#256b4c', level: 3 };
         }
         return { text: 'Cukup baik — kombinasikan angka & simbol agar lebih kuat', color: '#d97706', level: 2 };
     };
@@ -147,7 +147,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     type: 'warning',
                     badge: 'Keamanan Akun',
                     title: 'Kata Sandi Belum Diisi',
-                    message: 'Masukkan kata sandi akun KampusMarket kamu terlebih dahulu agar proses masuk dapat dilanjutkan.',
+                    message: 'Masukkan kata sandi akun LanjutPakai kamu terlebih dahulu agar proses masuk dapat dilanjutkan.',
                     confirmText: 'Isi Kata Sandi'
                 });
                 return;
@@ -175,7 +175,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     type: 'warning',
                     badge: 'Keamanan Akun',
                     title: formData.password ? 'Kata Sandi Terlalu Pendek' : 'Kata Sandi Belum Diisi',
-                    message: 'Gunakan kata sandi minimal 6 karakter agar akun KampusMarket kamu tetap aman.',
+                    message: 'Gunakan kata sandi minimal 6 karakter agar akun LanjutPakai kamu tetap aman.',
                     confirmText: 'Atur Kata Sandi'
                 });
                 return;
@@ -266,7 +266,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 showToast({
                     type: 'success',
                     title: `Halo, ${sessionUser.name}!`,
-                    message: 'Berhasil masuk ke KampusMarket UNJAYA.'
+                    message: 'Berhasil masuk ke LanjutPakai UNJAYA.'
                 });
             } else {
                 const newUser = {
@@ -287,7 +287,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     type: 'success',
                     badge: 'Civitas Akademika UNJAYA',
                     title: 'Pendaftaran Berhasil!',
-                    message: `Selamat bergabung di KampusMarket, ${safeUser.name}. Kamu sekarang bisa langsung memasang iklan barang preloved atau menghubungi penjual.`,
+                    message: `Selamat bergabung di LanjutPakai, ${safeUser.name}. Kamu sekarang bisa langsung memasang iklan barang preloved atau menghubungi penjual.`,
                     confirmText: 'Mulai Jelajahi'
                 });
             }
@@ -302,10 +302,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         display: 'flex',
         alignItems: 'center',
         backgroundColor: focusedField === fieldName ? '#ffffff' : '#f8faf9',
-        border: `1.5px solid ${hasError ? '#f43f5e' : focusedField === fieldName ? '#10b981' : '#dce7e1'}`,
+        border: `1.5px solid ${hasError ? '#f43f5e' : focusedField === fieldName ? '#2f7d5b' : '#dce7e1'}`,
         borderRadius: '15px',
         transition: 'all 0.2s ease',
-        boxShadow: focusedField === fieldName ? '0 0 0 4px rgba(16, 185, 129, 0.12)' : 'none',
+        boxShadow: focusedField === fieldName ? '0 0 0 4px rgba(47, 125, 91, 0.12)' : 'none',
         overflow: 'hidden'
     });
 
@@ -313,16 +313,16 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         {
             id: 'verified',
             icon: <IconShieldCheck size={19} />,
-            iconBg: 'rgba(226, 232, 240, 0.12)',
-            iconColor: '#dbeafe',
+            iconBg: 'rgba(110, 231, 183, 0.18)',
+            iconColor: '#86b89d',
             title: 'Eksklusif Civitas UNJAYA',
             subtitle: 'Terhubung aman dengan sesama mahasiswa aktif'
         },
         {
             id: 'friendly',
             icon: <IconHandshake size={19} />,
-            iconBg: 'rgba(226, 232, 240, 0.12)',
-            iconColor: '#e2e8f0',
+            iconBg: 'rgba(253, 224, 71, 0.18)',
+            iconColor: '#e3bc55',
             title: 'Hemat & Bisa Nego Santai',
             subtitle: 'Ketemuan langsung (COD) di area Kampus 1 & 2'
         }
@@ -349,7 +349,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 onClick={(e) => e.stopPropagation()}
                 style={{
                     background: '#ffffff',
-                    border: '1px solid rgba(16, 185, 129, 0.22)',
+                    border: '1px solid rgba(47, 125, 91, 0.22)',
                     borderRadius: '28px',
                     width: '100%',
                     maxWidth: '850px',
@@ -403,7 +403,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                 border: '1px solid rgba(254, 240, 138, 0.34)',
                                 padding: '7px 15px',
                                 borderRadius: '9999px',
-                                color: '#fef08a',
+                                color: '#f0dca0',
                                 fontSize: '12px',
                                 fontWeight: '700',
                                 letterSpacing: '0.01em',
@@ -411,8 +411,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                             }}
                         >
                             <img
-                                src="/unjaya-marketplace-logo.png"
-                                alt="Logo KampusMarket"
+                                src="/lp-logo.png"
+                                alt="Logo LanjutPakai"
                                 style={{
                                     width: '20px',
                                     height: '20px',
@@ -420,7 +420,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                     objectFit: 'cover'
                                 }}
                             />
-                            <span>KampusMarket</span>
+                            <span className="lp-brand">LanjutPakai</span>
                         </div>
 
                         <h2
@@ -437,12 +437,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                             {isLoginMode ? (
                                 <>
                                     Selamat datang kembali di{' '}
-                                    <span style={{ color: '#fde047' }}>KampusMarket!</span>
+                                    <span className="lp-brand" style={{ color: '#e3bc55' }}>LanjutPakai!</span>
                                 </>
                             ) : (
                                 <>
                                     Mulai berbagi barang{' '}
-                                    <span style={{ color: '#fde047' }}>berkualitas</span> di kampus.
+                                    <span style={{ color: '#e3bc55' }}>berkualitas</span> di kampus.
                                 </>
                             )}
                         </h2>
@@ -574,7 +574,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                 fontWeight: '700',
                                 cursor: 'pointer',
                                 transition: 'all 0.22s ease',
-                                backgroundColor: isLoginMode ? '#059669' : 'transparent',
+                                backgroundColor: isLoginMode ? '#256b4c' : 'transparent',
                                 color: isLoginMode ? '#ffffff' : '#475569',
                                 boxShadow: isLoginMode ? '0 4px 12px rgba(5, 150, 105, 0.26)' : 'none'
                             }}
@@ -592,7 +592,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                 fontWeight: '700',
                                 cursor: 'pointer',
                                 transition: 'all 0.22s ease',
-                                backgroundColor: !isLoginMode ? '#059669' : 'transparent',
+                                backgroundColor: !isLoginMode ? '#256b4c' : 'transparent',
                                 color: !isLoginMode ? '#ffffff' : '#475569',
                                 boxShadow: !isLoginMode ? '0 4px 12px rgba(5, 150, 105, 0.26)' : 'none'
                             }}
@@ -649,7 +649,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             style={{
                                                 height: '5px',
                                                 borderRadius: '9999px',
-                                                backgroundColor: isDone || isActive ? '#10b981' : '#e2e8f0',
+                                                backgroundColor: isDone || isActive ? '#2f7d5b' : '#e2e8f0',
                                                 transition: 'background-color 0.3s ease'
                                             }}
                                         />
@@ -657,7 +657,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             style={{
                                                 fontSize: '11.5px',
                                                 fontWeight: isActive ? '700' : '600',
-                                                color: isActive ? '#059669' : isDone ? '#047857' : '#64748b',
+                                                color: isActive ? '#256b4c' : isDone ? '#047857' : '#64748b',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px'
@@ -681,7 +681,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         Nomor Pokok Mahasiswa (NPM)
                                     </label>
                                     <div style={getFieldWrapperStyle('loginNpm')}>
-                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginNpm' ? '#059669' : '#64748b', display: 'flex' }}>
+                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginNpm' ? '#256b4c' : '#64748b', display: 'flex' }}>
                                             <IconIdCard size={17} />
                                         </span>
                                         <input
@@ -729,7 +729,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         Kata Sandi
                                     </label>
                                     <div style={getFieldWrapperStyle('loginPassword')}>
-                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginPassword' ? '#059669' : '#64748b', display: 'flex' }}>
+                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginPassword' ? '#256b4c' : '#64748b', display: 'flex' }}>
                                             <IconLock size={16} />
                                         </span>
                                         <input
@@ -782,7 +782,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         width: '100%'
                                     }}
                                 >
-                                    <span>{isSubmitting ? 'Menghubungkan ke Akun...' : 'Masuk ke KampusMarket'}</span>
+                                    <span>{isSubmitting ? 'Menghubungkan ke Akun...' : 'Masuk ke LanjutPakai'}</span>
                                     {!isSubmitting && <IconArrowRight size={17} />}
                                 </button>
                             </>

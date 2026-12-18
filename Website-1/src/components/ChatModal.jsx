@@ -17,7 +17,7 @@ function getInitials(name = 'M') {
 }
 
 const AVATAR_GRADIENTS = [
-    'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+    'linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%)',
     'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
     'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
     'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
@@ -312,7 +312,7 @@ export default function ChatModal({
         textMain: theme?.textMain || '#0f172a',
         textMuted: theme?.textMuted || '#64748b',
         border: theme?.border || '#e2e8f0',
-        accentGreen: theme?.accentGreen || '#059669'
+        accentGreen: theme?.accentGreen || '#256b4c'
     };
 
     const filteredContacts = activeContacts.filter((c) =>
@@ -552,7 +552,7 @@ export default function ChatModal({
 
     const waLink = activeContact
         ? `https://wa.me/${String(activeContact.whatsapp || '6281234567890').replace(/\D/g, '')}?text=${encodeURIComponent(
-            `Halo ${activeContact.name}, saya tertarik dengan "${activeContact.productTitle}" di KampusMarket UNJAYA.`
+            `Halo ${activeContact.name}, saya tertarik dengan "${activeContact.productTitle}" di LanjutPakai UNJAYA.`
         )}`
         : '#';
 
@@ -609,7 +609,7 @@ export default function ChatModal({
                                         width: '32px',
                                         height: '32px',
                                         borderRadius: '10px',
-                                        background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                                        background: 'linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%)',
                                         color: '#ffffff',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -705,7 +705,7 @@ export default function ChatModal({
                                     height: '44px',
                                     borderRadius: '14px',
                                     backgroundColor: '#ecfdf5',
-                                    color: '#059669',
+                                    color: '#256b4c',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -746,7 +746,7 @@ export default function ChatModal({
                                             padding: '10px 11px',
                                             marginBottom: '4px',
                                             borderRadius: '14px',
-                                            border: `1px solid ${isActive ? 'rgba(16, 185, 129, 0.45)' : 'transparent'}`,
+                                            border: `1px solid ${isActive ? 'rgba(47, 125, 91, 0.45)' : 'transparent'}`,
                                             backgroundColor: isActive ? '#ecfdf5' : 'transparent',
                                             color: safeTheme.textMain,
                                             cursor: 'pointer',
@@ -798,7 +798,7 @@ export default function ChatModal({
                                                         width: '10px',
                                                         height: '10px',
                                                         borderRadius: '50%',
-                                                        backgroundColor: '#10b981',
+                                                        backgroundColor: '#2f7d5b',
                                                         border: `2px solid ${safeTheme.surfaceBg}`
                                                     }}
                                                 />
@@ -871,7 +871,7 @@ export default function ChatModal({
                                     borderRadius: '20px',
                                     backgroundColor: '#ecfdf5',
                                     border: '1px solid #a7f3d0',
-                                    color: '#059669',
+                                    color: '#256b4c',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -881,7 +881,7 @@ export default function ChatModal({
                                 <IconMessageCircle size={28} />
                             </div>
                             <h3 className="font-display" style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: '800', color: safeTheme.textMain }}>
-                                Ruang Chat KampusMarket
+                                Ruang Chat LanjutPakai
                             </h3>
                             <p style={{ margin: '0 0 20px 0', fontSize: '13.5px', color: safeTheme.textMuted, maxWidth: '340px', lineHeight: '1.6' }}>
                                 Kontak penjual akan muncul di sini setelah kamu memulai percakapan dari halaman detail produk.
@@ -975,7 +975,7 @@ export default function ChatModal({
                                                     width: '10px',
                                                     height: '10px',
                                                     borderRadius: '50%',
-                                                    backgroundColor: '#10b981',
+                                                    backgroundColor: '#2f7d5b',
                                                     border: `2px solid ${safeTheme.surfaceBg}`
                                                 }}
                                             />
@@ -1020,8 +1020,8 @@ export default function ChatModal({
                                             height: '34px',
                                             padding: '0 12px',
                                             borderRadius: '9999px',
-                                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                                            border: '1px solid rgba(16, 185, 129, 0.35)',
+                                            backgroundColor: 'rgba(47, 125, 91, 0.14)',
+                                            border: '1px solid rgba(47, 125, 91, 0.35)',
                                             color: safeTheme.accentGreen,
                                             fontSize: '12px',
                                             fontWeight: '700',
@@ -1152,7 +1152,7 @@ export default function ChatModal({
                                                 alignSelf: isMe ? 'flex-end' : 'flex-start',
                                                 maxWidth: '74%',
                                                 background: isMe
-                                                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                                                    ? 'linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%)'
                                                     : safeTheme.surfaceBg,
                                                 color: isMe ? '#ffffff' : safeTheme.textMain,
                                                 border: isMe ? 'none' : `1px solid ${safeTheme.border}`,
@@ -1161,7 +1161,7 @@ export default function ChatModal({
                                                 fontSize: '13.5px',
                                                 lineHeight: 1.5,
                                                 boxShadow: isMe
-                                                    ? '0 4px 14px rgba(16, 185, 129, 0.24)'
+                                                    ? '0 4px 14px rgba(47, 125, 91, 0.24)'
                                                     : '0 2px 6px rgba(15, 23, 42, 0.05)'
                                             }}
                                         >
@@ -1525,8 +1525,8 @@ export default function ChatModal({
                                     height: '38px',
                                     padding: '0 14px',
                                     borderRadius: '12px',
-                                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                                    border: '1px solid rgba(16, 185, 129, 0.35)',
+                                    backgroundColor: 'rgba(47, 125, 91, 0.14)',
+                                    border: '1px solid rgba(47, 125, 91, 0.35)',
                                     color: safeTheme.accentGreen,
                                     fontSize: '12.5px',
                                     fontWeight: '700',
