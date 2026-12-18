@@ -729,19 +729,18 @@ function AppContent() {
         ...formatProductFromBackend(newProductFromBackend),
         seller: currentUser?.name || newProductFromBackend.seller || 'Mahasiswa UNJAYA',
         sellerEmail: currentUser?.email || '',
-        sellerNpm: currentUser?.npm || newProductFromBackend.sellerNpm || newProductFromBackend.seller_npm || '',
-        userId: currentUser?.id || newProductFromBackend.userId || newProductFromBackend.user_id || null,
         prodi: currentUser?.prodi || newProductFromBackend.prodi || 'Sistem Informasi (S-1)'
       };
-      const nextProducts = mergeUniqueProducts([enriched], products);
-      setProducts(nextProducts);
-      try {
-        const localProducts = mergeUniqueProducts([enriched], readLocalProducts());
-        localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(localProducts.slice(0, 60)));
-      } catch {}
+      setProducts((prev) => [enriched, ...prev]);
+      setMemberTab('iklan_saya');
       setSelectedCategory('Semua');
       setSearchTerm('');
-      setMemberTab('iklan_saya');
+      setSelectedProduct(null);
+      setIsUserMenuOpen(false);
+      showPopup({ type: 'success', badge: 'Penayangan berhasil',
+        title: 'Produk berhasil ditayangkan!',
+        message: `“${newProductFromBackend.title}” sudah masuk ke Jualanku.`,
+        confirmText: 'Lihat Jualanku' });
     } else {
       fetchProducts();
     }

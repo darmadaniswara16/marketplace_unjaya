@@ -34,8 +34,8 @@ const MAX_FILES = 4;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE = 2 * 1024 * 1024;
 
-export default function AddProductModal({ isOpen, onClose, onProductAdded, currentUser, isDarkMode = false }) {
-    const { showToast, showPopup } = useFeedback();
+function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMode = false }) {
+    const { showToast, showPopup, showConfirm } = useFeedback();
     const [formData, setFormData] = useState({
         title: '',
         category: 'Buku & Alat tulis',
@@ -299,13 +299,7 @@ export default function AddProductModal({ isOpen, onClose, onProductAdded, curre
                 setFileError('');
                 if (onProductAdded) onProductAdded(result.product || result.data);
                 if (onClose) onClose();
-                showPopup({
-                    type: 'success',
-                    badge: 'Tayang di Katalog',
-                    title: 'Barangmu Sudah Tayang!',
-                    message: `"${formData.title}" kini dapat dilihat oleh sesama mahasiswa UNJAYA di katalog KampusMarket.`,
-                    confirmText: 'Lihat Lapak Saya'
-                });
+
             } else {
                 showPopup({
                     type: 'error',
@@ -344,11 +338,7 @@ export default function AddProductModal({ isOpen, onClose, onProductAdded, curre
             setFileError('');
             if (onProductAdded) onProductAdded(fallbackProduct);
             if (onClose) onClose();
-            showToast({
-                type: 'success',
-                title: 'Barangmu Sudah Tayang!',
-                message: `"${formData.title}" berhasil ditambahkan ke katalog KampusMarket.`
-            });
+
         } finally {
             setIsSubmitting(false);
         }
@@ -933,4 +923,9 @@ export default function AddProductModal({ isOpen, onClose, onProductAdded, curre
             </div>
         </div>
     );
+}
+
+// Form dibuat ulang setiap dibuka, jadi isian lama tidak ikut terbawa.
+export default function AddProductModal(props) {
+    return props.isOpen ? <AddProductForm {...props} /> : null;
 }
