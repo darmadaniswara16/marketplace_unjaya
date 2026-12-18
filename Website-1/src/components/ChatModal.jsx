@@ -229,14 +229,17 @@ export default function ChatModal({
             }))
             .sort((a, b) => {
                 // Newest first: compare HH:MM minutes descending, then timestamp descending, then original order
-                if (a.activity.maxMins !== -1 || b.activity.maxMins !== -1) {
-                    if (a.activity.maxMins !== b.activity.maxMins) {
-                        return b.activity.maxMins - a.activity.maxMins;
-                    }
-                }
-                if (a.activity.maxTs !== b.activity.maxTs) {
-                    return b.activity.maxTs - a.activity.maxTs;
-                }
+                // Waktu absolut lebih dulu; jam saja (data lama) dianggap hari ini.
+                const sortKey = ({ maxTs, maxMins }) => {
+                    if (maxTs > 0) return maxTs;
+                    if (maxMins < 0) return 0;
+                    const d = new Date();
+                    d.setHours(Math.floor(maxMins / 60), maxMins % 60, 0, 0);
+                    return d.getTime();
+                };
+                const keyA = sortKey(a.activity);
+                const keyB = sortKey(b.activity);
+                if (keyA !== keyB) return keyB - keyA;
                 if (a.activity.hasNewLabel !== b.activity.hasNewLabel) {
                     return a.activity.hasNewLabel ? -1 : 1;
                 }
@@ -366,6 +369,29 @@ export default function ChatModal({
             }
         }
         return { ts: ts ?? Number.MAX_SAFE_INTEGER, order: fallbackIndex };
+    };
+
+    // Penanda tanggal seperti WhatsApp: muncul di awal setiap hari yang berbeda.
+    const withDaySeparators = (list) => {
+        const dayKey = (ts) => new Date(ts).toDateString();
+        const label = (ts) => {
+            const today = new Date();
+            const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+            if (dayKey(ts) === today.toDateString()) return 'Hari ini';
+            if (dayKey(ts) === yesterday.toDateString()) return 'Kemarin';
+            return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        };
+        const out = [];
+        let lastDay = null;
+        list.forEach((msg, idx) => {
+            const ts = extractNumericTimestamp(msg);
+            if (ts && msg.id !== 'welcome-1' && dayKey(ts) !== lastDay) {
+                lastDay = dayKey(ts);
+                out.push({ id: `day-${ts}`, separator: label(ts) });
+            }
+            out.push(msg);
+        });
+        return out.filter((item, i) => !(item.separator && out[i + 1]?.separator));
     };
 
     const sortMessagesChronologically = (list) => list
@@ -1113,23 +1139,10 @@ export default function ChatModal({
                                     backgroundColor: '#f4f2ec'
                                 }}
                             >
-                                <div style={{ alignSelf: 'center', marginBottom: '4px' }}>
-                                    <span
-                                        style={{
-                                            fontSize: '11px',
-                                            fontWeight: '600',
-                                            color: safeTheme.textMuted,
-                                            backgroundColor: safeTheme.cardBg,
-                                            border: `1px solid ${safeTheme.border}`,
-                                            padding: '3px 12px',
-                                            borderRadius: '9999px'
-                                        }}
-                                    >
-                                        Hari Ini
-                                    </span>
-                                </div>
+                                
 
-                                {currentMessages.map((msg) => {
+                                {withDaySeparators(currentMessages).map((msg) => {
+                                    if (msg.separator) return <div key={msg.id} className="lp-day"><span>{msg.separator}</span></div>;
                                     const isMe = msg.sender === 'me';
                                     return (
                                         <div
