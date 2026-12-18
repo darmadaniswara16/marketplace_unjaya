@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     IconArrowLeft,
     IconMessageCircle,
@@ -39,6 +39,13 @@ export default function ProductDetailView({
 
     const [activeImgIndex, setActiveImgIndex] = useState(0);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+    useEffect(() => {
+        if (!isLightboxOpen) return undefined;
+        const onKeyDown = (e) => { if (e.key === 'Escape') setIsLightboxOpen(false); };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isLightboxOpen]);
     const [activeDetailTab, setActiveDetailTab] = useState('deskripsi');
     const [selectedOffer, setSelectedOffer] = useState(numericPrice);
     const [reviewText, setReviewText] = useState('');
@@ -74,7 +81,7 @@ export default function ProductDetailView({
             return;
         }
         const phone = product.whatsapp || '6281234567890';
-        const text = `Halo kak ${product.seller || ''}, saya ${currentUser.name || 'mahasiswa UNJAYA'} tertarik dengan barang *${product.title}* (Rp ${numericPrice.toLocaleString('id-ID')}) di KampusMarket. Masih tersedia kak?`;
+        const text = `Halo kak ${product.seller || ''}, saya ${currentUser.name || 'mahasiswa UNJAYA'} tertarik dengan barang *${product.title}* (Rp ${numericPrice.toLocaleString('id-ID')}) di LanjutPakai. Masih tersedia kak?`;
         window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
     };
 
@@ -95,7 +102,7 @@ export default function ProductDetailView({
             type: 'success',
             badge: 'Keamanan Komunitas',
             title: 'Laporan Berhasil Dikirim',
-            message: 'Terima kasih telah menjaga kenyamanan KampusMarket. Tim moderator UNJAYA akan segera meninjau iklan ini.',
+            message: 'Terima kasih telah menjaga kenyamanan LanjutPakai. Tim moderator UNJAYA akan segera meninjau iklan ini.',
             confirmText: 'Selesai'
         });
     };
@@ -128,7 +135,7 @@ export default function ProductDetailView({
     const softSurface = isDark ? 'rgba(18, 38, 29, 0.88)' : '#ffffff';
     const subtleCard = isDark ? 'rgba(12, 29, 22, 0.78)' : '#f8faf8';
     const warmTint = isDark ? 'rgba(251, 191, 36, 0.14)' : '#fef9c3';
-    const mintTint = isDark ? 'rgba(16, 185, 129, 0.16)' : '#ecfdf5';
+    const mintTint = isDark ? 'rgba(47, 125, 91, 0.16)' : '#ecfdf5';
     const subtleShadow = isDark
         ? '0 18px 40px rgba(0, 0, 0, 0.28)'
         : '0 14px 36px rgba(15, 23, 42, 0.06)';
@@ -167,7 +174,7 @@ export default function ProductDetailView({
                             style={{
                                 backgroundColor: isDark ? '#1c3b2d' : '#ffffff',
                                 color: theme.textMain,
-                                border: `1.5px solid ${isDark ? '#34d399' : '#cbd5e1'}`,
+                                border: `1.5px solid ${isDark ? '#5a9e7c' : '#cbd5e1'}`,
                                 boxShadow: '0 6px 18px rgba(15, 23, 42, 0.08)'
                             }}
                         >
@@ -180,7 +187,7 @@ export default function ProductDetailView({
                             alignItems: 'center',
                             gap: '8px',
                             backgroundColor: mintTint,
-                            border: `1px solid ${isDark ? 'rgba(52, 211, 153, 0.3)' : '#a7f3d0'}`,
+                            border: `1px solid ${isDark ? 'rgba(90, 158, 124, 0.3)' : '#a7f3d0'}`,
                             color: theme.accentGreen,
                             padding: '8px 16px',
                             borderRadius: '9999px',
@@ -196,13 +203,13 @@ export default function ProductDetailView({
                         <div
                             className="km-modal-card"
                             style={{
-                                backgroundColor: '#10b981',
+                                backgroundColor: '#2f7d5b',
                                 color: '#ffffff',
                                 padding: '8px 18px',
                                 borderRadius: '9999px',
                                 fontSize: '13px',
                                 fontWeight: '600',
-                                boxShadow: '0 8px 20px rgba(16, 185, 129, 0.35)'
+                                boxShadow: '0 8px 20px rgba(47, 125, 91, 0.35)'
                             }}
                         >
                             ✓ Tautan barang disalin
@@ -211,7 +218,7 @@ export default function ProductDetailView({
                 </div>
 
                 {/* TATA LETAK 2 KOLOM INTERAKTIF */}
-                <div className="km-pdp-grid" style={{
+                <div className="km-pdp-grid lp-pdp" style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
                     gap: '38px',
@@ -272,7 +279,7 @@ export default function ProductDetailView({
                                         width: '44px',
                                         height: '44px',
                                         borderRadius: '50%',
-                                        backgroundColor: isWishlisted ? '#10b981' : 'rgba(255, 255, 255, 0.92)',
+                                        backgroundColor: isWishlisted ? '#2f7d5b' : 'rgba(255, 255, 255, 0.92)',
                                         backdropFilter: 'blur(8px)',
                                         border: 'none',
                                         color: isWishlisted ? '#ffffff' : '#0f172a',
@@ -352,7 +359,7 @@ export default function ProductDetailView({
                                             borderRadius: '16px',
                                             overflow: 'hidden',
                                             cursor: 'pointer',
-                                            border: activeImgIndex === idx ? '2.5px solid #10b981' : `1px solid ${theme.border}`,
+                                            border: activeImgIndex === idx ? '2.5px solid #2f7d5b' : `1px solid ${theme.border}`,
                                             opacity: activeImgIndex === idx ? 1 : 0.65,
                                             transition: 'all 0.2s ease',
                                             flexShrink: 0
@@ -404,7 +411,7 @@ export default function ProductDetailView({
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                             <span style={{
                                 backgroundColor: warmTint,
-                                color: isDark ? '#fde047' : '#92400e',
+                                color: isDark ? '#e3bc55' : '#92400e',
                                 padding: '6px 14px',
                                 borderRadius: '9999px',
                                 fontSize: '12.5px',
@@ -423,14 +430,13 @@ export default function ProductDetailView({
                                     fontSize: '12.5px',
                                     fontWeight: '700'
                                 }}>
-                                    <IconCheck size={14} />
                                     <span>Bisa Nego Santai</span>
                                 </span>
                             )}
                         </div>
 
                         {/* Judul & Harga */}
-                        <div>
+                        <div className="lp-pdp-head">
                             <h1 className="font-display" style={{
                                 fontSize: 'clamp(24px, 2.6vw, 32px)',
                                 fontWeight: '800',
@@ -475,7 +481,7 @@ export default function ProductDetailView({
                                     onClick={() => setActiveDetailTab('deskripsi')}
                                     className="km-chip"
                                     style={{
-                                        backgroundColor: activeDetailTab === 'deskripsi' ? '#10b981' : subtleCard,
+                                        backgroundColor: activeDetailTab === 'deskripsi' ? '#2f7d5b' : subtleCard,
                                         color: activeDetailTab === 'deskripsi' ? '#ffffff' : theme.textMain,
                                         border: 'none',
                                         padding: '7px 15px',
@@ -489,7 +495,7 @@ export default function ProductDetailView({
                                     onClick={() => setActiveDetailTab('tips')}
                                     className="km-chip"
                                     style={{
-                                        backgroundColor: activeDetailTab === 'tips' ? '#10b981' : subtleCard,
+                                        backgroundColor: activeDetailTab === 'tips' ? '#2f7d5b' : subtleCard,
                                         color: activeDetailTab === 'tips' ? '#ffffff' : theme.textMain,
                                         border: 'none',
                                         padding: '7px 15px',
@@ -512,7 +518,14 @@ export default function ProductDetailView({
                                         marginBottom: '16px'
                                     }}>
                                         {descriptionLines.map((line, idx) => (
-                                            <p key={idx} style={{ margin: 0 }}>{line}</p>
+                                            /^\[.*\]$/.test(line.trim()) ? (
+                                                <dl key={idx} className="lp-spec">
+                                                    {line.trim().slice(1, -1).split('|').map((part) => {
+                                                        const [label, ...value] = part.split(':');
+                                                        return <div key={label}><dt>{label.trim()}</dt><dd>{value.join(':').trim()}</dd></div>;
+                                                    })}
+                                                </dl>
+                                            ) : <p key={idx} style={{ margin: 0 }}>{line}</p>
                                         ))}
                                     </div>
 
@@ -580,7 +593,7 @@ export default function ProductDetailView({
                                     width: '46px',
                                     height: '46px',
                                     borderRadius: '50%',
-                                    background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
+                                    background: 'linear-gradient(135deg, #5a9e7c 0%, #256b4c 100%)',
                                     color: '#ffffff',
                                     fontWeight: '800',
                                     fontSize: '15px',
@@ -589,7 +602,7 @@ export default function ProductDetailView({
                                     justifyContent: 'center',
                                     flexShrink: 0
                                 }}>
-                                    {sellerInitials || 'MU'}
+                                    {(isOwner ? currentUser?.avatarUrl : product.sellerAvatar) ? <img src={isOwner ? currentUser.avatarUrl : product.sellerAvatar} alt={sellerName} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : (sellerInitials || 'MU')}
                                 </div>
                                 <div>
                                     <div style={{ fontWeight: '700', fontSize: '14.5px', color: theme.textMain }}>
@@ -611,7 +624,7 @@ export default function ProductDetailView({
                                         const ok = await showConfirm({
                                             badge: 'Kelola Iklan',
                                             title: 'Tandai Terjual & Hapus Iklan?',
-                                            message: `Iklan "${product.title}" akan dihapus dari katalog publik KampusMarket.`,
+                                            message: `Iklan "${product.title}" akan dihapus dari katalog publik LanjutPakai.`,
                                             confirmText: 'Ya, Hapus Iklan',
                                             cancelText: 'Batal',
                                             danger: true
@@ -752,54 +765,28 @@ export default function ProductDetailView({
             {isLightboxOpen && (
                 <div
                     onClick={() => setIsLightboxOpen(false)}
-                    className="km-modal-overlay"
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        backgroundColor: 'rgba(9, 20, 15, 0.86)',
-                        zIndex: 2500,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '24px'
-                    }}
+                    className="lp-lightbox"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Pratinjau foto produk"
                 >
+                    <button
+                        type="button"
+                        className="lp-lightbox-close"
+                        onClick={(e) => { e.stopPropagation(); setIsLightboxOpen(false); }}
+                        aria-label="Tutup pratinjau"
+                        title="Tutup (Esc)"
+                    >
+                        <IconX size={22} />
+                    </button>
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        style={{ position: 'relative', maxWidth: '820px', width: '100%' }}
+                        className="lp-lightbox-body"
                     >
-                        <button
-                            type="button"
-                            onClick={() => setIsLightboxOpen(false)}
-                            aria-label="Tutup pratinjau"
-                            style={{
-                                position: 'absolute',
-                                top: '-46px',
-                                right: 0,
-                                width: '38px',
-                                height: '38px',
-                                borderRadius: '50%',
-                                backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                                border: '1px solid rgba(255, 255, 255, 0.25)',
-                                color: '#ffffff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <IconX size={18} />
-                        </button>
                         <img
                             src={images[activeImgIndex]}
                             alt={product.title}
-                            style={{
-                                width: '100%',
-                                maxHeight: '80vh',
-                                objectFit: 'contain',
-                                borderRadius: '20px',
-                                backgroundColor: '#0b1913'
-                            }}
+                            className="lp-lightbox-img"
                         />
                     </div>
                 </div>

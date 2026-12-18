@@ -15,6 +15,12 @@
 .lp-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px;font-size:12.5px;color:#475569}
 .lp-pager button{padding:9px 14px;border-radius:10px;border:1px solid #cfd8d1;background:#fff;color:#1f5c41;font-weight:700;cursor:pointer}
 .lp-pager button:disabled{opacity:.4;cursor:default}
+/* detail produk */
+.lp-pdp .km-pdp-main-img{border-radius:18px!important}
+.lp-pdp-head{background:#fff;border:1px solid #e6e2d8;border-radius:18px;padding:18px}
+.lp-pdp-head h1{margin-top:0!important}
+.lp-pdp .km-pdp-tabs{border-bottom:1px solid #e6e2d8}
+@media(min-width:900px){.lp-pdp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.lp-pdp>:first-child{position:sticky;top:90px}}
 /* kartu seragam */
 .lp-grid{grid-auto-rows:1fr}
 .lp-card-img{flex:none}
@@ -23,6 +29,13 @@
 .lp-card-body{flex:1}
 .lp-card-seller{display:flex;align-items:center;gap:6px;margin-top:auto!important}
 .lp-card-seller i{flex:none;width:20px;height:20px;border-radius:50%;background:#e3efe7;color:#1f5c41;display:grid;place-items:center}
+/* detail produk */
+.lp-pdp-head{border-left:4px solid #e3bc55!important}
+.lp-pdp-head h1{font-size:21px!important;text-transform:none;overflow-wrap:anywhere}
+.lp-spec{margin:4px 0 0;border-radius:12px;background:#1f5c410d;padding:4px 12px}
+.lp-spec div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #1f5c411a}
+.lp-spec div:last-child{border:0}
+.lp-spec dt{color:#64748b}.lp-spec dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
 /* profil */
 *:has(+ .km-profile-info-card){background:radial-gradient(circle at 85% 0,#e3bc5555,transparent 55%),linear-gradient(150deg,#103627,#2a6b4d)!important;border-radius:26px!important;border:1px solid #ffffff40!important;box-shadow:0 14px 30px #10362733}
 .km-profile-biodata-row{padding:6px 0;border-bottom:1px solid #1036270f}
@@ -72,3 +85,10 @@
 .lp-photo-img img,.lp-card-seller i img{width:100%;height:100%;object-fit:cover}
 .lp-photo b{color:#1f5c41;font-size:13px}
 .lp-card-seller i{overflow:hidden}
+/* pratinjau foto produk: tombol silang selalu terlihat */
+.lp-lightbox{position:fixed;inset:0;z-index:100000;background:#09140fe6;display:flex;align-items:center;justify-content:center;padding:64px 16px 24px;box-sizing:border-box}
+.lp-lightbox-body{position:relative;width:100%;max-width:860px;display:flex;justify-content:center}
+.lp-lightbox-img{display:block;max-width:100%;max-height:82vh;object-fit:contain;border-radius:18px;background:#0b1913}
+.lp-lightbox-close{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:16px;z-index:2;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#fff;color:#10294a;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px #0006;padding:0}
+.lp-lightbox-close svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.6}
+.lp-lightbox-close:hover{background:#d8f0e3;color:#0e3b2c}
