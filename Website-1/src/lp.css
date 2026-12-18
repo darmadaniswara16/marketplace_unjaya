@@ -13,3 +13,8 @@
 .lp-forgot li{width:26px;height:5px;border-radius:9px;background:#cfd8d1}.lp-forgot li.on{background:#1f5c41}
 @media(max-width:640px){.km-tokped-menu-grid::-webkit-scrollbar{display:none!important}}
 
+/* alert isian */
+.lp-invalid{border-color:#c0473d!important;box-shadow:0 0 0 3px #c0473d2b!important;animation:lpShake .3s}
+.lp-tip,.lp-error{background:#fff1ef;border:1px solid #efb3ac;border-left:4px solid #c0473d;color:#8f2f27;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;text-align:left}
+.lp-tip{position:fixed;z-index:100000;box-shadow:0 8px 20px #0f172a26;pointer-events:none}
+@keyframes lpShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}

@@ -250,7 +250,7 @@ app.post('/api/register', async (req, res) => {
         const cleanNpm = npm ? npm.trim() : '';
 
         // 1. Validasi Regex Format 9 Digit NPM Unjaya
-        const unjayaNpmRegex = /^\d{2}(210[2-5]|220[1-8]|320[389]|120[246]|230[1-4])(?!000)\d{3}$/;
+        const unjayaNpmRegex = /^\d{2}(210[2-5]|220[1-8]|320[3789]|120[246]|230[1-4])(?!000)\d{3}$/;
         if (!unjayaNpmRegex.test(cleanNpm)) {
             return res.status(400).json({
                 success: false,
@@ -291,6 +291,12 @@ app.post('/api/register', async (req, res) => {
         // 4. Validasi Ketat Berdasarkan Tabel Resmi UNJAYA
         const fakultasStr = fakultas || '';
         const prodiStr = prodi || '';
+
+        // Validasi jenjang (digit ke-3) terhadap prodi yang dipilih
+        const expectedJenjang = prodiStr.includes('Profesi') ? '3' : prodiStr.includes('(D-3)') ? '1' : prodiStr.includes('(S-1)') ? '2' : null;
+        if (expectedJenjang && kodeJenjang !== expectedJenjang) {
+            return res.status(400).json({ success: false, message: `Jenjang pada NPM tidak cocok dengan program studi ${prodiStr}!` });
+        }
 
         if (fakultasStr.includes('Teknik dan Teknologi Informasi')) {
             if (kodeFakultas !== '1') {

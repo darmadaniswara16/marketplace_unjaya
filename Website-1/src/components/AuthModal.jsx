@@ -18,31 +18,7 @@ import {
     IconAlertCircle
 } from './Icons';
 import { useFeedback } from './FeedbackProvider';
-
-const FAKULTAS_PRODI = {
-    'Fakultas Teknik dan Teknologi Informasi (FTTI)': [
-        'Sistem Informasi (S-1)',
-        'Informatika (S-1)',
-        'Teknologi Informasi (S-1)',
-        'Teknik Industri (S-1)'
-    ],
-    'Fakultas Kesehatan (FKes)': [
-        'Keperawatan (S-1)',
-        'Kebidanan (S-1)',
-        'Farmasi (S-1)',
-        'Rekam Medis',
-        'Profesi Ners',
-        'Profesi Bidan',
-        'Profesi Apoteker',
-        'Teknologi Bank Darah (D-3)'
-    ],
-    'Fakultas Ekonomi dan Sosial (FES)': [
-        'Manajemen (S-1)',
-        'Akuntansi (S-1)',
-        'Psikologi (S-1)',
-        'Hukum (S-1)'
-    ]
-};
+import { FAKULTAS_PRODI, ANGKATAN_OPTIONS, parseNpm, validateNpmAcademic } from '../data/npmRules';
 
 const LOCAL_USERS_KEY = 'kampus_market_registered_users';
 
@@ -104,6 +80,14 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     };
 
     const isRegisterNpmInvalid = formData.registerNpm.length > 0 && !/^\d{9}$/.test(formData.registerNpm);
+    const npmAcademicError = !isLoginMode
+        ? validateNpmAcademic({
+            npm: formData.registerNpm,
+            angkatan: formData.angkatan,
+            faculty: formData.faculty,
+            prodi: formData.prodi
+        })
+        : '';
     const isWaInvalid = formData.whatsapp.length > 0 && (!/^\d+$/.test(formData.whatsapp) || formData.whatsapp.length < 10);
     const isPasswordMismatch = formData.confirmPassword && formData.password !== formData.confirmPassword;
 
@@ -205,6 +189,18 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     title: 'Konfirmasi Kata Sandi Belum Sesuai',
                     message: 'Ketik ulang kata sandi yang sama pada kolom konfirmasi sebelum menyelesaikan pendaftaran.',
                     confirmText: 'Periksa Sandi'
+                });
+                return;
+            }
+            if (npmAcademicError) {
+                setStep(2);
+                setFormNotice(npmAcademicError);
+                showPopup({
+                    type: 'warning',
+                    badge: 'Verifikasi NPM',
+                    title: 'NPM Tidak Sesuai',
+                    message: npmAcademicError,
+                    confirmText: 'Periksa Data'
                 });
                 return;
             }
@@ -867,6 +863,18 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             setFormNotice('Lengkapi NPM 9 digit dan nama lengkapmu terlebih dahulu ya.');
                                             return;
                                         }
+                                        const npmInfo = parseNpm(formData.registerNpm);
+                                        if (!npmInfo) {
+                                            setFormNotice('NPM tidak dikenali sebagai NPM resmi UNJAYA. Periksa kembali angkanya ya.');
+                                            return;
+                                        }
+                                        // Isi otomatis angkatan, fakultas, dan prodi sesuai NPM
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            faculty: npmInfo.faculty,
+                                            prodi: npmInfo.prodi,
+                                            angkatan: npmInfo.angkatan
+                                        }));
                                         setStep(2);
                                     }}
                                     className="km-btn km-btn-primary"
@@ -950,11 +958,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 fontSize: '13.5px'
                                             }}
                                         >
-                                            <option>2026</option>
-                                            <option>2025</option>
-                                            <option>2024</option>
-                                            <option>2023</option>
-                                            <option>2022</option>
+                                            {ANGKATAN_OPTIONS.map((th) => (
+                                                <option key={th} value={th}>{th}</option>
+                                            ))}
                                         </select>
                                     </div>
                                     <div style={{ flex: 2 }}>
@@ -988,6 +994,22 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                     </div>
                                 </div>
 
+                                <div
+                                    role="status"
+                                    style={{
+                                        fontSize: '12px',
+                                        fontWeight: '600',
+                                        lineHeight: 1.5,
+                                        padding: '9px 12px',
+                                        borderRadius: '12px',
+                                        color: npmAcademicError ? '#8f2f27' : '#14532d',
+                                        backgroundColor: npmAcademicError ? '#fff1ef' : '#ecf7f0',
+                                        border: `1px solid ${npmAcademicError ? '#efb3ac' : '#b7dcc6'}`
+                                    }}
+                                >
+                                    {npmAcademicError || `NPM ${formData.registerNpm} sesuai dengan angkatan ${formData.angkatan} dan prodi ${formData.prodi}.`}
+                                </div>
+
                                 <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
                                     <button
                                         type="button"
@@ -1010,6 +1032,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         onClick={() => {
                                             if (!formData.whatsapp || isWaInvalid) {
                                                 setFormNotice('Masukkan nomor WhatsApp aktif minimal 10 digit ya.');
+                                                return;
+                                            }
+                                            if (npmAcademicError) {
+                                                setFormNotice(npmAcademicError);
                                                 return;
                                             }
                                             setStep(3);
