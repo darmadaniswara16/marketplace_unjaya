@@ -5,14 +5,57 @@ import {
     IconAlertCircle,
     IconInfo,
     IconSparkles,
-    IconDocumentText,
-    IconTrash,
     IconX,
     IconArrowRight,
-    IconShieldCheck
+    IconShoppingCart,
 } from './Icons';
 
 const FeedbackContext = createContext(null);
+
+// Ikon dipilih sesuai isi konfirmasi.
+const EMOJI = [
+    [/keluar/, '👋'], [/terjual/, '🤝'], [/hapus/, '🗑️'], [/tayang/, '🛍️'], [/lapor/, '🚩'],
+    [/foto/, '📷'], [/harga/, '🏷️'], [/whatsapp|nomor/, '💬'], [/sandi|password/, '🔑'], [/judul|detail|kelengkapan|lengkapi|data|npm|email|nama/, '📝'],
+    [/keranjang/, '🧺'], [/masuk|selamat/, '😊']
+];
+const pickEmoji = ({ title = '', badge = '', type }) => {
+    for (const text of [title, badge]) {
+        const hit = EMOJI.find(([re]) => re.test(text.toLowerCase()));
+        if (hit) return hit[1];
+    }
+    return type === 'success' ? '🎉' : type === 'error' || type === 'warning' ? '🤔' : '💡';
+};
+
+const AUTH_ART = {
+    lock: 'M14 22v-5a10 10 0 0 1 20 0v5M11 22h26v18H11zM24 29v5',
+    cap: 'M4 19 24 10l20 9-20 9zM13 24v10c6 6 16 6 22 0V24M44 19v13',
+    mail: 'M7 13h34v23H7zM7 14l17 13 17-13'
+};
+const authArt = ({ title = '', badge = '', type }) => {
+    // Popup "Masuk ke Keranjang" memakai ikon keranjang yang sama dengan ikon di header & kartu produk
+    if (/keranjang/i.test(title) && !/hapus/i.test(title)) return <IconShoppingCart size={24} />;
+    if (type === 'success' && /masuk|daftar|selamat datang|akun/i.test(title)) return (
+        <svg width="84" height="84" viewBox="0 0 84 84" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="42" cy="42" r="32" fill="#1f5c41" />
+            <path d="M20 37 42 27l22 10-22 10z" fill="#e3bc55" />
+            <path d="M30 43v11c7 6 17 6 24 0V43l-12 6z" fill="#f6e3ab" />
+            <path d="M64 37v14" stroke="#e3bc55" strokeWidth="3" />
+            <path d="M11 15v9M7 19h9M71 61v9M67 65h9" stroke="#e3bc55" strokeWidth="3" />
+            <circle cx="70" cy="14" r="4" fill="#5a9e7c" /><circle cx="13" cy="66" r="3" fill="#c96f5a" />
+        </svg>
+    );
+    const t = `${title} ${badge}`.toLowerCase();
+    const art = (bg, body) => (
+        <svg width="84" height="84" viewBox="0 0 84 84" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="42" cy="42" r="32" fill={bg} />{body}
+        </svg>
+    );
+    if (/terjual/.test(t)) return art('#1f5c41', <><path d="M26 30h20l14 14-16 16-18-18z" fill="#f6e3ab" /><circle cx="34" cy="38" r="3" fill="#1f5c41" /><path d="M42 50l5 5 11-12" stroke="#1f5c41" strokeWidth="4" strokeDasharray="30" style={{ animation: 'lpDraw 1.6s ease infinite' }} /><path d="M11 17v8M7 21h8M72 62v8M68 66h8" stroke="#e3bc55" strokeWidth="3" /></>);
+    if (/hapus/.test(t)) return art('#b4453c', <><g style={{ transformOrigin: '52px 29px', animation: 'lpLid 1.8s ease-in-out infinite' }}><path d="M27 29h30M37 29v-4h10v4" stroke="#fff" strokeWidth="4" /></g><path d="M30 34h24l-2 24H32z" fill="#fff" /><path d="M38 40v12M46 40v12" stroke="#b4453c" strokeWidth="3" /></>);
+    if (/keluar|tayang|barang|foto/.test(t)) return null;
+    const key = /sandi|password/.test(t) ? 'lock' : /email|kode/.test(t) ? 'mail' : /masuk|daftar|npm|login|civitas/.test(t) ? 'cap' : null;
+    return key && <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d={AUTH_ART[key]} /></svg>;
+};
 
 export function useFeedback() {
     const ctx = useContext(FeedbackContext);
@@ -113,11 +156,11 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
         }
         if (type === 'success') {
             return {
-                accentBg: isDarkMode ? 'rgba(16, 185, 129, 0.16)' : '#ecfdf5',
-                accentBorder: isDarkMode ? 'rgba(52, 211, 153, 0.36)' : '#a7f3d0',
-                iconColor: isDarkMode ? '#6ee7b7' : '#059669',
-                gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                shadow: 'rgba(16, 185, 129, 0.28)',
+                accentBg: isDarkMode ? 'rgba(47, 125, 91, 0.16)' : '#ecfdf5',
+                accentBorder: isDarkMode ? 'rgba(90, 158, 124, 0.36)' : '#a7f3d0',
+                iconColor: isDarkMode ? '#86b89d' : '#256b4c',
+                gradient: 'linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%)',
+                shadow: 'rgba(47, 125, 91, 0.28)',
                 Icon: IconSparkles
             };
         }
@@ -132,17 +175,14 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
             };
         }
         return {
-            accentBg: isDarkMode ? 'rgba(16, 185, 129, 0.15)' : '#f0fdf4',
+            accentBg: isDarkMode ? 'rgba(47, 125, 91, 0.15)' : '#f0fdf4',
             accentBorder: isDarkMode ? 'rgba(110, 231, 183, 0.30)' : '#bbf7d0',
-            iconColor: isDarkMode ? '#6ee7b7' : '#047857',
-            gradient: 'linear-gradient(135deg, #10b981 0%, #047857 100%)',
-            shadow: 'rgba(16, 185, 129, 0.26)',
+            iconColor: isDarkMode ? '#86b89d' : '#047857',
+            gradient: 'linear-gradient(135deg, #2f7d5b 0%, #047857 100%)',
+            shadow: 'rgba(47, 125, 91, 0.26)',
             Icon: IconInfo
         };
     };
-
-    const cardSurface = isDarkMode ? '#0f241b' : '#ffffff';
-    const cardBorder = isDarkMode ? 'rgba(167, 243, 208, 0.18)' : '#e2e8f0';
     const textMain = isDarkMode ? '#f8fafc' : '#0f172a';
     const textSoft = isDarkMode ? '#cbd5e1' : '#475569';
 
@@ -203,7 +243,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                                         flexShrink: 0
                                     }}
                                 >
-                                    <IconComp size={19} />
+                                    <span className="lp-emo" data-e={pickEmoji(t)} style={{ fontSize: '19px' }}>{authArt(t) || pickEmoji(t)}</span>
                                 </div>
 
                                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -287,193 +327,19 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
             )}
 
             {/* AESTHETIC POP-UP DIALOG (PORTAL TO BODY FOR DESKTOP & MOBILE) */}
-            {dialog && typeof document !== 'undefined' && createPortal((() => {
-                const meta = getVariantMeta(dialog.type, dialog.danger);
-                const isDeleteDialog = Boolean(dialog.danger) || dialog.icon === 'trash';
-                const IconComp = dialog.icon === 'detail'
-                    ? IconDocumentText
-                    : isDeleteDialog
-                        ? IconTrash
-                        : meta.Icon;
-                const BadgeIconComp = dialog.icon === 'detail'
-                    ? IconDocumentText
-                    : isDeleteDialog
-                        ? IconTrash
-                        : IconShieldCheck;
-                return (
-                    <div
-                        onClick={dialog.onCancel}
-                        className="km-modal-overlay"
-                        style={{
-                            position: 'fixed',
-                            inset: 0,
-                            backgroundColor: 'rgba(5, 14, 10, 0.68)',
-                            backdropFilter: 'blur(8px)',
-                            zIndex: 99999,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '18px'
-                        }}
-                    >
-                        <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="km-pop-animate km-confirm-dialog"
-                            style={{
-                                width: '100%',
-                                maxWidth: '416px',
-                                backgroundColor: cardSurface,
-                                border: `1px solid ${cardBorder}`,
-                                borderRadius: '26px',
-                                overflow: 'hidden',
-                                boxShadow: '0 28px 64px rgba(0, 0, 0, 0.42)',
-                                position: 'relative'
-                            }}
-                        >
-                            <div
-                                className="km-confirm-header"
-                                style={{
-                                    height: '86px',
-                                    background: isDarkMode
-                                        ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(250, 204, 21, 0.10) 100%)'
-                                        : 'linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%)',
-                                    position: 'relative',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
-                                }}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={dialog.onCancel}
-                                    aria-label="Tutup dialog"
-                                    style={{
-                                        position: 'absolute',
-                                        top: '14px',
-                                        right: '14px',
-                                        width: '32px',
-                                        height: '32px',
-                                        borderRadius: '50%',
-                                        border: `1px solid ${cardBorder}`,
-                                        backgroundColor: isDarkMode ? 'rgba(15, 36, 27, 0.8)' : 'rgba(255, 255, 255, 0.9)',
-                                        color: textSoft,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    <IconX size={15} />
-                                </button>
-
-                                {dialog.badge && (
-                                    <div
-                                        style={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: '6px',
-                                            padding: '5px 12px',
-                                            borderRadius: '9999px',
-                                            backgroundColor: isDarkMode ? 'rgba(15, 36, 27, 0.78)' : 'rgba(255, 255, 255, 0.9)',
-                                            border: `1px solid ${meta.accentBorder}`,
-                                            color: meta.iconColor,
-                                            fontSize: '11.5px',
-                                            fontWeight: '700'
-                                        }}
-                                    >
-                                        <BadgeIconComp size={13} />
-                                        <span>{dialog.badge}</span>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div
-                                className="km-confirm-icon"
-                                style={{
-                                    width: '60px',
-                                    height: '60px',
-                                    borderRadius: '20px',
-                                    background: meta.gradient,
-                                    color: '#ffffff',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    margin: '-30px auto 14px',
-                                    boxShadow: `0 12px 24px ${meta.shadow}`,
-                                    border: `4px solid ${cardSurface}`,
-                                    position: 'relative',
-                                    zIndex: 2
-                                }}
-                            >
-                                <IconComp size={26} />
-                            </div>
-
-                            <div className="km-confirm-content" style={{ padding: '0 24px 24px', textAlign: 'center' }}>
-                                <h3
-                                    className="font-display"
-                                    style={{
-                                        margin: '0 0 8px 0',
-                                        fontSize: '18.5px',
-                                        fontWeight: '800',
-                                        color: textMain,
-                                        letterSpacing: '-0.015em',
-                                        lineHeight: '1.3'
-                                    }}
-                                >
-                                    {dialog.title}
-                                </h3>
-
-                                <p
-                                    style={{
-                                        margin: '0 0 22px 0',
-                                        fontSize: '13.5px',
-                                        color: textSoft,
-                                        lineHeight: '1.6'
-                                    }}
-                                >
-                                    {dialog.message}
-                                </p>
-
-                                <div className="km-confirm-actions" style={{ display: 'flex', gap: '10px' }}>
-                                    {dialog.cancelText && (
-                                        <button
-                                            type="button"
-                                            onClick={dialog.onCancel}
-                                            className="km-btn"
-                                            style={{
-                                                flex: 1,
-                                                padding: '12px 16px',
-                                                fontSize: '13.5px',
-                                                backgroundColor: isDarkMode ? 'rgba(255,255,255,0.06)' : '#f1f5f9',
-                                                color: textSoft,
-                                                border: `1px solid ${cardBorder}`
-                                            }}
-                                        >
-                                            {dialog.cancelText}
-                                        </button>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={dialog.onConfirm}
-                                        className="km-btn"
-                                        style={{
-                                            flex: dialog.cancelText ? 1.2 : 1,
-                                            padding: '12px 18px',
-                                            fontSize: '13.5px',
-                                            background: meta.gradient,
-                                            color: '#ffffff',
-                                            border: 'none',
-                                            boxShadow: `0 8px 20px ${meta.shadow}`
-                                        }}
-                                    >
-                                        <span>{dialog.confirmText}</span>
-                                    </button>
-                                </div>
-                            </div>
+            {dialog && typeof document !== 'undefined' && createPortal(
+                <div className="lp-dialog-overlay" onClick={dialog.onCancel}>
+                    <div className="lp-dialog km-pop-animate" role="dialog" aria-modal="true" aria-label={dialog.title} onClick={(e) => e.stopPropagation()}>
+                        <div className={`lp-dialog-icon ${dialog.danger ? 'is-danger' : ''} ${authArt(dialog) ? 'is-art' : ''}`} aria-hidden="true" data-e={pickEmoji(dialog)}><span>{authArt(dialog) || pickEmoji(dialog)}</span></div>
+                        <h3 className="font-display">{dialog.title}</h3>
+                        <p>{dialog.message}</p>
+                        <div className="lp-dialog-actions">
+                            {dialog.cancelText && <button type="button" onClick={dialog.onCancel}>{dialog.cancelText}</button>}
+                            <button type="button" className={dialog.danger ? 'is-danger' : 'is-primary'} onClick={dialog.onConfirm}>{dialog.confirmText}</button>
                         </div>
                     </div>
-                );
-            })(), document.body)}
+                </div>,
+                document.body)}
         </FeedbackContext.Provider>
     );
 }

@@ -15,6 +15,17 @@
 .lp-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px;font-size:12.5px;color:#475569}
 .lp-pager button{padding:9px 14px;border-radius:10px;border:1px solid #cfd8d1;background:#fff;color:#1f5c41;font-weight:700;cursor:pointer}
 .lp-pager button:disabled{opacity:.4;cursor:default}
+.lp-scrollbar{display:none}
+.lp-dialog-overlay{position:fixed;inset:0;z-index:99999;background:#0a1a1273;display:grid;place-items:center;padding:24px}
+.lp-dialog{width:100%;max-width:340px;box-sizing:border-box;background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 50px #0004;max-height:85dvh;overflow:auto}
+.lp-dialog-icon{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#eaf3ed;display:grid;place-items:center;font-size:32px}
+.lp-dialog-icon.is-danger{background:#fbeeec}
+.lp-dialog h3{margin:0 0 6px;font-size:17px;color:#0f172a}
+.lp-dialog p{margin:0 0 18px;font-size:13px;line-height:1.55;color:#475569}
+.lp-dialog-actions{display:flex;gap:8px}
+.lp-dialog-actions button{flex:1;min-height:44px;border-radius:12px;border:1px solid #d5dbd6;background:#fff;color:#334155;font-weight:700;cursor:pointer}
+.lp-dialog-actions .is-primary{background:#256b4c;border-color:#256b4c;color:#fff}
+.lp-dialog-actions .is-danger{background:#b4453c;border-color:#b4453c;color:#fff}
 /* detail produk */
 .lp-pdp .km-pdp-main-img{border-radius:18px!important}
 .lp-pdp-head{background:#fff;border:1px solid #e6e2d8;border-radius:18px;padding:18px}
@@ -40,6 +51,7 @@
 *:has(+ .km-profile-info-card){background:radial-gradient(circle at 85% 0,#e3bc5555,transparent 55%),linear-gradient(150deg,#103627,#2a6b4d)!important;border-radius:26px!important;border:1px solid #ffffff40!important;box-shadow:0 14px 30px #10362733}
 .km-profile-biodata-row{padding:6px 0;border-bottom:1px solid #1036270f}
 /* login & lupa sandi */
+.lp-dialog-icon.is-art{background:linear-gradient(145deg,#2f7d5b,#103627);color:#f0dca0;border-radius:22px;box-shadow:0 10px 22px #10362740}
 .lp-link{background:none;border:0;color:#1f5c41;font-weight:700;font-size:12.5px;cursor:pointer;padding:8px;align-self:flex-end}
 .km-auth-main{position:relative}
 .lp-forgot{position:absolute;inset:0;z-index:20;overflow:auto;padding:56px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(160deg,#e8f2ec,#fff 60%,#fbf4df)}
@@ -64,6 +76,7 @@
 .lp-tip,.lp-error{background:#fff1ef;border:1px solid #efb3ac;border-left:4px solid #c0473d;color:#8f2f27;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;text-align:left}
 .lp-tip{position:fixed;z-index:100000;box-shadow:0 8px 20px #0f172a26;pointer-events:none}
 @keyframes lpShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lp-dialog-icon.is-art:has(svg[width="84"]){background:#eef6f0;width:96px;height:96px;border-radius:50%}
 /* profil */
 *:has(+ .lp-edit-btn){padding:28px 20px!important;border:2px solid #e3bc55!important}
 .lp-edit-btn{min-height:48px;border-radius:16px;border:1px solid #e3bc55;background:linear-gradient(135deg,#f6e3ab,#e3bc55);color:#14321f;font-weight:800;cursor:pointer;flex:none}
@@ -78,6 +91,31 @@
 /* penanda tanggal chat */
 .lp-day{align-self:center;margin:10px 0 4px}
 .lp-day span{display:block;padding:4px 12px;border-radius:999px;background:#e9efe9e6;color:#475569;font-size:11.5px;font-weight:700;box-shadow:0 1px 3px #0f172a14}
+/* ikon popup beranimasi */
+.lp-dialog-icon{position:relative}
+.lp-dialog-icon::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:2px solid #2f7d5b55;animation:lpRing 1.8s ease-out infinite}
+.lp-dialog-icon.is-danger::after{border-color:#c0473d55}
+.lp-dialog-icon>span,.lp-emo{display:inline-block;animation:lpFloat 2.4s ease-in-out infinite}
+[data-e="👋"]>span,.lp-emo[data-e="👋"]{transform-origin:70% 80%;animation:lpWave 1.5s ease-in-out infinite}
+[data-e="🗑️"]>span,[data-e="🚩"]>span,[data-e="🤔"]>span,.lp-emo[data-e="🗑️"],.lp-emo[data-e="🤔"]{animation:lpShakeI 1.6s ease-in-out infinite}
+[data-e="🎉"]>span,[data-e="🤝"]>span,[data-e="🛍️"]>span,[data-e="😊"]>span,.lp-emo[data-e="🎉"],.lp-emo[data-e="🤝"]{animation:lpPopI 1.6s cubic-bezier(.3,1.6,.5,1) infinite}
+[data-e="🔑"]>span{transform-origin:50% 0;animation:lpSwing 2s ease-in-out infinite}
+.lp-dialog-icon svg path:nth-child(n+5),.lp-dialog-icon svg circle:nth-child(n+6){animation:lpTwinkle 1.4s ease-in-out infinite}
+@keyframes lpRing{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes lpFloat{50%{transform:translateY(-4px)}}
+@keyframes lpWave{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(16deg)}}
+@keyframes lpShakeI{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-10deg)}20%,40%{transform:rotate(10deg)}}
+@keyframes lpPopI{0%,100%{transform:scale(1)}40%{transform:scale(1.22) rotate(-6deg)}}
+@keyframes lpSwing{50%{transform:rotate(14deg)}0%,100%{transform:rotate(-14deg)}}
+@keyframes lpTwinkle{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.lp-dialog-icon::after,.lp-dialog-icon *,.lp-emo{animation:none!important}}
+/* tombol edit profil */
+.lp-edit-btn{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;font-size:15px!important;color:#14321f!important;-webkit-text-fill-color:#14321f;opacity:1!important;position:relative;z-index:2;box-shadow:0 6px 16px #e3bc5555}
+
+@keyframes lpDraw{0%{stroke-dashoffset:30}50%,100%{stroke-dashoffset:0}}
+@keyframes lpLid{0%,100%{transform:rotate(0)}40%{transform:rotate(-18deg) translateY(-3px)}}
+.lp-emo svg{width:34px;height:34px}
+.lp-dialog-icon.is-danger.is-art{background:#fbeeec}
 /* edit profil */
 .lp-edit-btn{background:#14321f!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:2px solid #e3bc55!important;box-shadow:0 8px 18px #14321f40!important}
 .lp-photo{display:flex;align-items:center;gap:12px;cursor:pointer}
