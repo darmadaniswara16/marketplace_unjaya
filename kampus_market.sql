@@ -72,6 +72,7 @@ CREATE TABLE `users` (
   `prodi` varchar(100) NOT NULL DEFAULT 'Sistem Informasi',
   `whatsapp` varchar(30) DEFAULT NULL,
   `password_hash` varchar(255) NOT NULL,
+  `avatar_url` mediumtext,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

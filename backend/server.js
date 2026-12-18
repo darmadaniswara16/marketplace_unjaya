@@ -20,7 +20,7 @@ const pool = mysql.createPool({
 });
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(cors());
 
 // folder 'uploads' ada dan bisa diakses publik oleh frontend
@@ -107,7 +107,6 @@ function mapProductRow(row) {
     return {
         id: row.id,
         userId: row.user_id,
-        sellerEmail: row.seller_email || row.email || '',
         title: row.title,
         price: Number(row.price) || 0,
         category: row.category,
@@ -117,6 +116,7 @@ function mapProductRow(row) {
         image: row.image_url || parsedImages[0] || '',
         images: parsedImages,
         seller: row.seller || 'Mahasiswa UNJAYA',
+        sellerAvatar: row.seller_avatar || '',
         prodi: row.prodi || 'Sistem Informasi',
         sellerNpm: row.seller_npm || '',
         condition: row.condition_status || 'Kondisi baik',
@@ -189,6 +189,32 @@ app.post('/api/reset-password', async (req, res) => {
     }
 });
 
+pool.query('ALTER TABLE users ADD COLUMN avatar_url MEDIUMTEXT NULL').catch(() => { /* kolom sudah ada */ });
+
+app.put('/api/profile', async (req, res) => {
+    const text = (value) => String(value || '').trim();
+    const email = text(req.body.email).toLowerCase();
+    const changes = { name: text(req.body.name), prodi: text(req.body.prodi), whatsapp: text(req.body.whatsapp) };
+    const fail = (status, message) => res.status(status).json({ success: false, message });
+    if (changes.name.length < 3 || !changes.prodi || !/^(0|62|\+62)8\d{7,12}$/.test(changes.whatsapp)) return fail(400, 'Periksa nama, prodi, dan nomor WhatsApp.');
+    try {
+        const [rows] = await pool.query('SELECT id, password_hash FROM users WHERE email = ? LIMIT 1', [email]);
+        if (!rows.length || !(await bcrypt.compare(String(req.body.password || ''), rows[0].password_hash))) return fail(401, 'Kata sandi salah.');
+        await pool.query('UPDATE users SET name = ?, prodi = ?, whatsapp = ? WHERE email = ?', [changes.name, changes.prodi, changes.whatsapp, email]);
+        // iklan lama ikut memakai nama dan kontak terbaru, supaya tetap dikenali sebagai milikmu
+        await pool.query('UPDATE products SET seller = ?, prodi = ?, whatsapp = ? WHERE user_id = ?', [changes.name, changes.prodi, changes.whatsapp, rows[0].id]);
+        const avatar = String(req.body.avatarUrl || '');
+        if (avatar.startsWith('data:image/') && avatar.length < 400000) {
+            await pool.query('UPDATE users SET avatar_url = ? WHERE email = ?', [avatar, email]);
+            changes.avatarUrl = avatar;
+        }
+        res.json({ success: true, changes });
+    } catch (error) {
+        console.error('profile:', error.message);
+        fail(500, 'Gagal menyimpan profil.');
+    }
+});
+
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -231,7 +257,8 @@ app.post('/api/login', async (req, res) => {
                 prodi: user.prodi,
                 angkatan: user.angkatan || '',
                 whatsapp: user.whatsapp,
-                email: user.email
+                email: user.email,
+                avatarUrl: user.avatar_url || ''
             }
         });
     } catch (err) {
@@ -489,10 +516,7 @@ app.post('/api/products', upload.array('images', 4), async (req, res) => {
         );
 
         const [rows] = await pool.query(
-            `SELECT p.*, u.email AS seller_email
-             FROM products p
-             LEFT JOIN users u ON u.id = p.user_id
-             WHERE p.id = ? LIMIT 1`,
+            'SELECT * FROM products WHERE id = ? LIMIT 1',
             [insertResult.insertId]
         );
 
@@ -515,12 +539,7 @@ app.post('/api/products', upload.array('images', 4), async (req, res) => {
 // --- ENDPOINT API: AMBIL SEMUA PRODUK ---
 app.get('/api/products', async (req, res) => {
     try {
-        const [rows] = await pool.query(`
-            SELECT p.*, u.email AS seller_email
-            FROM products p
-            LEFT JOIN users u ON u.id = p.user_id
-            ORDER BY p.id DESC
-        `);
+        const [rows] = await pool.query('SELECT p.*, u.avatar_url AS seller_avatar FROM products p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.id DESC');
         res.json({
             success: true,
             products: rows.map(mapProductRow)

@@ -1,3 +1,4 @@
+import EditProfile from './components/EditProfile';
 import './desktop.css';
 import './pages.css';
 import { Component, useState, useEffect, useRef } from 'react';
@@ -626,8 +627,6 @@ function AppContent() {
     return {
       ...item,
       id: item._id || item.id || Date.now(),
-      sellerEmail: item.sellerEmail || item.seller_email || item.email || '',
-      sellerNpm: item.sellerNpm || item.seller_npm || '',
       image: fullImageUrl,
       images: formattedImages.length > 0 ? formattedImages : [fullImageUrl],
       seller: item.seller || item.sellerNpm || 'Mahasiswa UNJAYA',
@@ -699,6 +698,16 @@ function AppContent() {
     setCurrentUser(enrichedUser);
     setMemberTab('semua');
     localStorage.setItem('kampus_market_user', JSON.stringify(enrichedUser));
+  };
+
+  const [isEditProfile, setIsEditProfile] = useState(false);
+  const [isPillMenuOpen, setIsPillMenuOpen] = useState(false);
+  const handleProfileSaved = (changes) => {
+    const updated = { ...currentUser, ...changes };
+    setCurrentUser(updated);
+    localStorage.setItem('kampus_market_user', JSON.stringify(updated));
+    if (changes.avatarUrl) localStorage.setItem(`kampus_market_avatar_${currentUser.email}`, changes.avatarUrl);
+    setIsEditProfile(false);
   };
 
   const handleAvatarChange = (e) => {
@@ -852,17 +861,9 @@ function AppContent() {
 
   const isMyProduct = (item) => {
     if (!currentUser) return false;
-    const itemEmail = normalizeText(item.sellerEmail || item.seller_email);
-    const userEmail = normalizeText(currentUser.email);
-    const itemNpm = String(item.sellerNpm || item.seller_npm || '').trim();
-    const userNpm = String(currentUser.npm || '').trim();
-    const itemUserId = String(item.userId || item.user_id || '').trim();
-    const userId = String(currentUser.id || '').trim();
     return (
-      (itemEmail && userEmail && itemEmail === userEmail) ||
-      (itemNpm && userNpm && itemNpm === userNpm) ||
-      (itemUserId && userId && itemUserId === userId) ||
-      (item.seller && currentUser.name && normalizeText(item.seller) === normalizeText(currentUser.name))
+      (item.sellerEmail && item.sellerEmail === currentUser.email) ||
+      (item.seller && currentUser.name && item.seller.toLowerCase() === currentUser.name.toLowerCase())
     );
   };
 
@@ -1126,7 +1127,7 @@ function AppContent() {
               <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
                 <button
                   type="button"
-                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  onClick={() => (isMobileView ? setIsPillMenuOpen(!isPillMenuOpen) : setIsUserMenuOpen(!isUserMenuOpen))}
                   className="km-user-pill-btn"
                   style={{
                     backgroundColor: theme.cardBg,
@@ -1168,9 +1169,11 @@ function AppContent() {
                   <IconChevronDown size={13} rotated={isUserMenuOpen} />
                 </button>
 
-                {isUserMenuOpen && !isMobileView && (
+                {isPillMenuOpen && isMobileView && <div onClick={() => setIsPillMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 1100 }} />}
+                {((isUserMenuOpen && !isMobileView) || (isPillMenuOpen && isMobileView)) && (
                   <div
                     className="km-modal-card km-profile-popover"
+                    onClick={() => setIsPillMenuOpen(false)}
                     style={{
                       position: 'absolute',
                       top: '46px',
@@ -1198,7 +1201,7 @@ function AppContent() {
                                 height: '52px',
                                 borderRadius: '50%',
                                 objectFit: 'cover',
-                                border: '2px solid #10b981'
+                                border: '2px solid #2f7d5b'
                               }}
                             />
                           ) : (
@@ -1222,7 +1225,7 @@ function AppContent() {
                           )}
                           <button
                             type="button"
-                            onClick={() => avatarInputRef.current?.click()}
+                            onClick={() => setIsEditProfile(true)}
                             title="Ubah Foto Profil"
                             aria-label="Ubah Foto Profil"
                             style={{
@@ -1232,7 +1235,7 @@ function AppContent() {
                               width: '22px',
                               height: '22px',
                               borderRadius: '50%',
-                              backgroundColor: '#10b981',
+                              backgroundColor: '#2f7d5b',
                               color: '#ffffff',
                               border: `2px solid ${theme.dropdownBg}`,
                               display: 'flex',
@@ -1335,6 +1338,17 @@ function AppContent() {
                         </span>
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      className="lp-edit-btn"
+                      onClick={(e) => { e.stopPropagation(); setIsUserMenuOpen(false); setIsPillMenuOpen(false); setIsEditProfile(true); }}
+                      style={{ marginBottom: '10px' }}
+                    >
+                      <span className="lp-edit-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg></span>
+                      <span className="lp-edit-txt"><b>Edit Profil</b><small>Foto, nama, prodi, dan WhatsApp</small></span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                    </button>
 
                     <button
                       type="button"
@@ -2284,7 +2298,7 @@ function AppContent() {
                 Profil Mahasiswa
               </h2>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: theme.textMuted }}>
-                Data identitas & akun KampusMarket UNJAYA
+                Data identitas & akun LanjutPakai UNJAYA
               </p>
             </div>
             <button
@@ -2334,7 +2348,7 @@ function AppContent() {
                     height: '82px',
                     borderRadius: '50%',
                     objectFit: 'cover',
-                    border: '3px solid #34d399'
+                    border: '3px solid #5a9e7c'
                   }}
                 />
               ) : (
@@ -2343,7 +2357,7 @@ function AppContent() {
                     width: '82px',
                     height: '82px',
                     borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #34d399 0%, #10b981 100%)',
+                    background: 'linear-gradient(135deg, #5a9e7c 0%, #2f7d5b 100%)',
                     color: '#062016',
                     fontWeight: '800',
                     fontSize: '26px',
@@ -2358,7 +2372,7 @@ function AppContent() {
               )}
               <button
                 type="button"
-                onClick={() => avatarInputRef.current?.click()}
+                onClick={() => setIsEditProfile(true)}
                 aria-label="Ubah Foto Profil"
                 style={{
                   position: 'absolute',
@@ -2393,7 +2407,7 @@ function AppContent() {
                 fontSize: '11px',
                 fontWeight: '700',
                 backgroundColor: 'rgba(255,255,255,0.14)',
-                color: '#fef08a',
+                color: '#f0dca0',
                 padding: '4px 12px',
                 borderRadius: '9999px'
               }}
@@ -2403,6 +2417,11 @@ function AppContent() {
           </div>
 
           {/* Ringkasan Aktivitas Akun */}
+          <button type="button" className="lp-edit-btn" onClick={() => setIsEditProfile(true)}><span className="lp-edit-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg></span>
+            <span className="lp-edit-txt"><b>Edit Profil</b><small>Foto, nama, prodi, dan WhatsApp</small></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+
           {/* Rincian Data Diri Akademik */}
           <div
             className="km-profile-info-card"
@@ -2594,6 +2613,7 @@ function AppContent() {
         onLoginSuccess={handleLoginSuccess}
       />
 
+      {isEditProfile && currentUser && <EditProfile user={currentUser} onClose={() => setIsEditProfile(false)} onSaved={handleProfileSaved} />}
       <AddProductModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
