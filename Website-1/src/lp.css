@@ -1,0 +1,15 @@
+/* login & lupa sandi */
+.lp-link{background:none;border:0;color:#1f5c41;font-weight:700;font-size:12.5px;cursor:pointer;padding:8px;align-self:flex-end}
+.km-auth-main{position:relative}
+.lp-forgot{position:absolute;inset:0;z-index:20;overflow:auto;padding:56px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:linear-gradient(160deg,#e8f2ec,#fff 60%,#fbf4df)}
+.lp-forgot form{display:flex;flex-direction:column;gap:10px;width:100%;max-width:330px}
+.lp-forgot input,.lp-forgot form>button[type=submit]{min-height:48px;border-radius:14px;border:1px solid #cfd8d1;padding:0 14px;font-size:14px}
+.lp-forgot form>button[type=submit]{background:#1f5c41;color:#fff;font-weight:700;cursor:pointer}
+.lp-forgot .lp-code{text-align:center;font-size:24px;letter-spacing:10px}
+.lp-forgot .lp-link{align-self:center}
+.lp-forgot-art{font-size:44px;width:88px;height:88px;border-radius:28px;display:grid;place-items:center;background:#ffffffb3;box-shadow:0 10px 26px #10362724}
+.lp-forgot h3,.lp-forgot p{margin:0;color:#14321f}.lp-forgot p{font-size:13px}
+.lp-forgot ol{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.lp-forgot li{width:26px;height:5px;border-radius:9px;background:#cfd8d1}.lp-forgot li.on{background:#1f5c41}
+@media(max-width:640px){.km-tokped-menu-grid::-webkit-scrollbar{display:none!important}}
+

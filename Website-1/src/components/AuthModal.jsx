@@ -1,3 +1,4 @@
+import ForgotPassword from './ForgotPassword';
 import { useState } from 'react';
 import {
     IconGraduation,
@@ -70,6 +71,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     });
 
     const [showPassword, setShowPassword] = useState(false);
+    const [isForgot, setIsForgot] = useState(false);
 
     if (!isOpen) return null;
 
@@ -529,6 +531,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                         backgroundColor: '#ffffff'
                     }}
                 >
+                    {isForgot && <ForgotPassword initialEmail={formData.email} onBack={() => setIsForgot(false)} />}
                     <button
                         type="button"
                         onClick={onClose}
@@ -771,6 +774,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                     </div>
                                 </div>
 
+                                <button type="button" className="lp-link" onClick={() => setIsForgot(true)}>Lupa kata sandi?</button>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}

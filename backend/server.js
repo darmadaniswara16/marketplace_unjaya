@@ -133,6 +133,62 @@ function mapProductRow(row) {
 }
 
 // --- ENDPOINT API: LOGIN ---
+// ===== LUPA KATA SANDI (kode dikirim lewat Gmail) =====
+try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { /* .env opsional */ }
+const nodemailer = require('nodemailer');
+const crypto = require('crypto');
+const resetCodes = new Map();
+const mailer = () => nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD } });
+if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
+    mailer().verify().then(() => console.log('Gmail siap mengirim kode lupa sandi.'), (error) => console.error('Gmail GAGAL terhubung:', error.message));
+} else {
+    console.warn('Lupa sandi belum aktif: isi GMAIL_USER dan GMAIL_APP_PASSWORD di backend/.env');
+}
+
+app.post('/api/forgot-password', async (req, res) => {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
+    const reply = (status, success, message) => res.status(status).json({ success, message });
+    if (!email.endsWith('@student.unjaya.ac.id')) return reply(400, false, 'Gunakan email @student.unjaya.ac.id.');
+    if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return reply(503, false, 'Pengiriman email belum diatur di server.');
+    if (Date.now() - (resetCodes.get(email)?.sentAt || 0) < 60000) return reply(429, false, 'Tunggu 1 menit sebelum meminta kode lagi.');
+    const sent = 'Jika email terdaftar, kode 6 digit sudah dikirim. Berlaku 10 menit.';
+    try {
+        const [rows] = await pool.query('SELECT id FROM users WHERE email = ? LIMIT 1', [email]);
+        const code = String(crypto.randomInt(100000, 1000000));
+        resetCodes.set(email, { code, sentAt: Date.now(), tries: 0, valid: rows.length > 0 });
+        if (rows.length) {
+            await mailer()
+                .sendMail({ from: `LanjutPakai <${GMAIL_USER}>`, to: email, subject: 'Kode reset kata sandi LanjutPakai', text: `Kode verifikasi kamu: ${code}
+Berlaku 10 menit. Abaikan jika kamu tidak memintanya.` });
+        }
+        reply(200, true, sent);
+    } catch (error) {
+        console.error('forgot-password:', error.message);
+        resetCodes.delete(email);
+        reply(500, false, 'Email gagal dikirim. Coba lagi.');
+    }
+});
+
+app.post('/api/reset-password', async (req, res) => {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const { code, password } = req.body;
+    const reply = (status, success, message) => res.status(status).json({ success, message });
+    const entry = resetCodes.get(email);
+    if (!entry || Date.now() - entry.sentAt > 600000 || entry.tries >= 5) return reply(400, false, 'Kode kedaluwarsa. Minta kode baru.');
+    entry.tries += 1;
+    if (!entry.valid || entry.code !== String(code)) return reply(400, false, 'Kode salah.');
+    if (String(password || '').length < 6) return reply(400, false, 'Kata sandi minimal 6 karakter.');
+    try {
+        await pool.query('UPDATE users SET password_hash = ? WHERE email = ?', [await bcrypt.hash(password, 10), email]);
+        resetCodes.delete(email);
+        reply(200, true, 'Silakan masuk dengan kata sandi barumu.');
+    } catch (error) {
+        console.error('reset-password:', error.message);
+        reply(500, false, 'Gagal menyimpan kata sandi.');
+    }
+});
+
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
