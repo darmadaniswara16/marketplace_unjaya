@@ -734,6 +734,10 @@ function AppContent() {
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
+  useEffect(() => {
+    if (!currentUser && memberTab === 'tersimpan') setMemberTab('semua');
+  }, [currentUser, memberTab]);
+
   const handleLoginSuccess = (userData) => {
     const savedAvatar = userData?.email ? localStorage.getItem(`kampus_market_avatar_${userData.email}`) : null;
     const enrichedUser = savedAvatar && !userData.avatarUrl ? { ...userData, avatarUrl: savedAvatar } : userData;
@@ -922,7 +926,31 @@ function AppContent() {
     return true;
   };
 
+  // Keranjang hanya untuk akun yang sudah masuk: tamu diarahkan ke modal masuk.
+  const promptLoginForCart = () => {
+    setIsAuthModalOpen(true);
+    showToast({
+      type: 'info',
+      title: 'Masuk akun dulu ya',
+      message: 'Kamu perlu masuk dengan akun UNJAYA untuk memakai keranjang.'
+    });
+  };
+
+  const handleToggleCartTab = () => {
+    if (!currentUser) {
+      promptLoginForCart();
+      return;
+    }
+    closeDetailViews();
+    setMemberTab((prev) => (prev === 'tersimpan' ? 'semua' : 'tersimpan'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleWishlist = (item) => {
+    if (!currentUser) {
+      promptLoginForCart();
+      return;
+    }
     const pid = String(item.id || item._id);
     const exists = wishlistIds.includes(pid);
     setWishlistIds((prev) => {
@@ -964,12 +992,12 @@ function AppContent() {
   const isMyProduct = (item) => isOwnerOf(item, currentUser);
 
   const myProductsCount = currentUser ? products.filter(isMyProduct).length : 0;
-  const savedProductsCount = products.filter((p) => wishlistIds.includes(String(p.id || p._id))).length;
+  const savedProductsCount = !currentUser ? 0 : products.filter((p) => wishlistIds.includes(String(p.id || p._id))).length;
 
   const filteredProducts = products
     .filter((item) => {
       if (memberTab === 'tersimpan') {
-        if (!wishlistIds.includes(String(item.id || item._id))) return false;
+        if (!currentUser || !wishlistIds.includes(String(item.id || item._id))) return false;
       }
       if (currentUser && memberTab === 'iklan_saya') {
         if (!isMyProduct(item)) return false;
@@ -1170,11 +1198,7 @@ function AppContent() {
             {/* Ikon Keranjang Tunggal di Samping Pencarian */}
             <button
               type="button"
-              onClick={() => {
-                closeDetailViews();
-                setMemberTab((prev) => (prev === 'tersimpan' ? 'semua' : 'tersimpan'));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onClick={handleToggleCartTab}
               title="Keranjang Belanja"
               aria-label="Keranjang Belanja"
               className="km-btn km-cart-subbar-btn"
@@ -2621,6 +2645,10 @@ function AppContent() {
           type="button"
           onClick={() => {
             setIsUserMenuOpen(false);
+            if (!currentUser) {
+              promptLoginForCart();
+              return;
+            }
             closeDetailViews();
             setMemberTab('tersimpan');
             window.scrollTo({ top: 0, behavior: 'smooth' });

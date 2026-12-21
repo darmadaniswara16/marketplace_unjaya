@@ -9,7 +9,7 @@ export default function usePageRoute(s) {
     : s.info ? 'panduan'
     : s.profile && s.mobile && s.user ? 'profil'
     : s.product ? `produk/${s.product.id || s.product._id}`
-    : s.tab === 'tersimpan' ? 'keranjang'
+    : s.tab === 'tersimpan' && s.user ? 'keranjang'
     : s.tab === 'iklan_saya' ? 'jualanku'
     : s.category !== 'Semua' ? `kategori/${encodeURIComponent(s.category)}`
     : 'beranda';
@@ -22,7 +22,7 @@ export default function usePageRoute(s) {
     const apply = () => {
       const c = latest.current;
       let [page, arg] = window.location.hash.replace(/^#\/?/, '').split('/');
-      if (['jual', 'chat', 'jualanku', 'profil'].includes(page) && !c.user) page = 'masuk';
+      if (['jual', 'chat', 'jualanku', 'profil', 'keranjang'].includes(page) && !c.user) page = 'masuk';
       c.set.auth(page === 'masuk');
       c.set.add(page === 'jual');
       c.set.chat(page === 'chat');

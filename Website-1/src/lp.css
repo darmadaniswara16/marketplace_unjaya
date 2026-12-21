@@ -90,6 +90,7 @@ button[data-lp=chat]{background:#e3bc55!important;color:#14321f!important;border
 .lp-forgot input,.lp-forgot form>button[type=submit]{min-height:48px;border-radius:14px;border:1px solid #cfd8d1;padding:0 14px;font-size:14px}
 .lp-forgot form>button[type=submit]{background:#1f5c41;color:#fff;font-weight:700;cursor:pointer}
 .lp-forgot .lp-code{text-align:center;font-size:24px;letter-spacing:10px}
+.lp-forgot .lp-code::placeholder{font-size:13px;letter-spacing:.5px;font-weight:500}
 .lp-forgot .lp-link{align-self:center}
 .lp-forgot-art{font-size:44px;width:88px;height:88px;border-radius:28px;display:grid;place-items:center;background:#ffffffb3;box-shadow:0 10px 26px #10362724}
 .lp-forgot h3,.lp-forgot p{margin:0;color:#14321f}.lp-forgot p{font-size:13px}
