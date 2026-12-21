@@ -50,6 +50,29 @@ const authArt = ({ title = '', badge = '', type }) => {
             <circle cx="42" cy="42" r="32" fill={bg} />{body}
         </svg>
     );
+    // Pesan / pertanyaan terkirim: pesawat kertas meluncur
+    if (/terkirim/.test(t) && !/belum|gagal/.test(t)) return art('#1f5c41', <>
+        <g style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'lpFly 1.8s ease-in-out infinite' }}>
+            <path d="M22 41 63 23 51 61 41 48z" fill="#f6e3ab" />
+            <path d="M41 48 63 23 33 44z" fill="#e3bc55" />
+            <path d="M41 48v11l6-7" fill="#c9a24a" stroke="none" />
+        </g>
+        <path d="M12 50h9M9 58h13" stroke="#e3bc55" strokeWidth="3" />
+        <path d="M66 12v8M62 16h8" stroke="#f6e3ab" strokeWidth="3" />
+        <circle cx="14" cy="24" r="3" fill="#5a9e7c" />
+    </>);
+    // Barang tersedia lagi: kotak barang dengan lencana centang emas
+    if (/tersedia lagi|tampilkan lagi/.test(t)) return art('#1f5c41', <>
+        <path d="M22 34 40 26 58 34V54L40 62 22 54z" fill="#f6e3ab" />
+        <path d="M22 34 40 42 58 34M40 42v20" stroke="#1f5c41" strokeWidth="2.6" />
+        <path d="M31 30 49 38" stroke="#c9a24a" strokeWidth="2.6" />
+        <g style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'lpPopI 1.6s cubic-bezier(.3,1.6,.5,1) infinite' }}>
+            <circle cx="60" cy="26" r="11" fill="#e3bc55" stroke="#fff" strokeWidth="3" />
+            <path d="m54.5 26.5 4 4 7-8" stroke="#14321f" strokeWidth="3.2" />
+        </g>
+        <path d="M11 50v8M7 54h8" stroke="#e3bc55" strokeWidth="3" />
+        <circle cx="70" cy="62" r="3" fill="#5a9e7c" />
+    </>);
     if (/terjual/.test(t)) return art('#1f5c41', <><path d="M26 30h20l14 14-16 16-18-18z" fill="#f6e3ab" /><circle cx="34" cy="38" r="3" fill="#1f5c41" /><path d="M42 50l5 5 11-12" stroke="#1f5c41" strokeWidth="4" strokeDasharray="30" style={{ animation: 'lpDraw 1.6s ease infinite' }} /><path d="M11 17v8M7 21h8M72 62v8M68 66h8" stroke="#e3bc55" strokeWidth="3" /></>);
     if (/hapus/.test(t)) return art('#b4453c', <><g style={{ transformOrigin: '52px 29px', animation: 'lpLid 1.8s ease-in-out infinite' }}><path d="M27 29h30M37 29v-4h10v4" stroke="#fff" strokeWidth="4" /></g><path d="M30 34h24l-2 24H32z" fill="#fff" /><path d="M38 40v12M46 40v12" stroke="#b4453c" strokeWidth="3" /></>);
     if (/keluar|tayang|barang|foto/.test(t)) return null;

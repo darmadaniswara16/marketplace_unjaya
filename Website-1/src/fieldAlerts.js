@@ -8,7 +8,7 @@ const messageFor = (el) => {
     if (v.valueMissing) return 'Kolom ini belum diisi.';
     if (el.type === 'email' && el.value && !el.value.toLowerCase().endsWith('@student.unjaya.ac.id')) return 'Gunakan email @student.unjaya.ac.id.';
     if (el.type === 'password' && el.value && el.value.length < 6) return 'Kata sandi minimal 6 karakter.';
-    if (el.type === 'tel' && el.value && !/^(0|62|\+62)8\d{7,12}$/.test(el.value.replace(/[\s-]/g, ''))) return 'Nomor WhatsApp belum benar. Contoh: 081234567890.';
+    if (el.type === 'tel' && el.value && !/^08\d{8,11}$/.test(el.value.replace(/[\s-]/g, ''))) return 'Nomor WhatsApp harus diawali 08 dan 10–13 digit. Contoh: 081234567890.';
     return v.valid ? '' : 'Format isian belum sesuai.';
 };
 const isField = (el) => el.matches?.('input:not([type=file]):not([type=checkbox]):not([type=radio]), textarea, select');

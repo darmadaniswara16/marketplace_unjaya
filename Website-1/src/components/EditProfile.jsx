@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFeedback } from './FeedbackProvider';
 import { IconEye, IconEyeOff } from './Icons';
+import { WA_HELP, cleanWaInput } from '../utils/helpers';
 
 export default function EditProfile({ user, onClose, onSaved }) {
     const { showToast } = useFeedback();
@@ -58,7 +59,7 @@ export default function EditProfile({ user, onClose, onSaved }) {
                 </label>
                 {field('name', 'Nama lengkap', { minLength: 3 })}
                 {field('prodi', 'Program studi')}
-                {field('whatsapp', 'Nomor WhatsApp', { type: 'tel', inputMode: 'numeric', pattern: '(0|62|\\+62)8[0-9]{7,12}' })}
+                {field('whatsapp', 'Nomor WhatsApp', { type: 'tel', inputMode: 'numeric', maxLength: 13, pattern: '08[0-9]{8,11}', title: WA_HELP, onChange: (e) => setForm({ ...form, whatsapp: cleanWaInput(e.target.value) }) })}
                 <label>Kata sandi (untuk konfirmasi)
                     <span className="lp-pass">
                         <input required type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />

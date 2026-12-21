@@ -1,0 +1,55 @@
+/* Tema header, banner & footer: biru elegan + putih, hijau tetap sebagai pasangan.
+   Dimuat setelah lp.css agar menimpa gradasi sebelumnya. */
+
+/* ---------- Header: komposisi hijau 60% · biru 30% · putih 10% (atas → bawah) ---------- */
+*:has(> .km-navbar-inner){
+  background:linear-gradient(180deg,#0d3b29 0%,#145038 28%,#1d6548 52%,#1f7466 60%,#2272a8 72%,#3b8fd0 90%,#ffffff 100%)!important;
+  border-color:transparent!important;
+  border-bottom:0!important;
+  box-shadow:0 10px 26px #0b2a5233,inset 0 1px 0 #ffffff33!important;
+}
+.km-nav-brand-badge{color:#dbeafe!important}
+*:has(> .km-navbar-inner) .km-nav-search{background:#fff!important;border-color:#fff!important;box-shadow:0 2px 10px #0b2a5230}
+*:has(> .km-navbar-inner) .km-nav-search svg{color:#123f78}
+button:has(> .km-nav-btn-label):not([data-lp=chat]){background:#ffffff26!important;border:1px solid #ffffff73!important}
+button:has(> .km-nav-btn-label):not([data-lp=chat]):hover{background:#ffffff3d!important}
+
+/* Warna overlay 40% -> gambar gedung terlihat sekitar 60%. */
+/* ---------- Banner: biru di atas (menyambung header) -> hijau di bawah -> luruh ke background halaman ----------
+   Bagian bawah dipudarkan dengan mask (bukan warna putih) agar menyatu mulus dengan background halaman yang bergradasi. */
+.km-hero-banner{
+  background-image:linear-gradient(180deg,#2b82c666 0%,#2678b866 14%,#2272a866 30%,#1f746666 46%,#1d654866 60%,#16573d66 80%,#124a3466 100%),url('/Gedung unjaya.jpeg')!important;
+  border-bottom:0!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 46px),transparent 100%);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 46px),transparent 100%);
+}
+
+/* ---------- Footer: putih 10% (atas) · biru 30% · hijau 60% (bawah) ---------- */
+.km-footer-building{
+  background-image:linear-gradient(180deg,#ffffff 0%,#8cc3ee 5%,#3b8fd0 10%,#2a79b8 24%,#2272a8 36%,#1f7466 42%,#1d6548 58%,#145038 80%,#0d3b29 100%)!important;
+  border-top:0!important;
+  box-shadow:none!important;
+}
+.km-footer-building::before{content:'';position:absolute;inset:0;background:url('/Gedung unjaya.jpeg') center 54%/cover no-repeat;opacity:.16;mix-blend-mode:luminosity;pointer-events:none}
+.km-footer-building > *{position:relative}
+.km-footer-building h4{color:#fff!important}
+.km-footer-building .km-footer-link,.km-footer-building .km-footer-link span{color:#eef5ff!important}
+.km-footer-building .km-footer-link svg,.km-footer-building span:has(> svg){color:#a9d0f7!important}
+.km-footer-building .km-footer-link:hover,.km-footer-building .km-footer-link:hover span{color:#fff!important}
+.km-footer-building .km-warm-pill-card{background:#ffffff1f!important;border:1px solid #ffffff59!important}
+.km-footer-building .km-footer-inner > div:first-child{border-bottom-color:#ffffff40!important}
+
+/* ---------- Sapaan "Selamat pagi" di banner: putih tegas + latar gelap transparan agar jelas di atas gambar ---------- */
+.km-hero-banner div:has(+ h1.font-display){
+  display:inline-block!important;
+  background:#06233ccc!important;
+  border:1px solid #ffffff4d!important;
+  border-radius:999px!important;
+  padding:7px 16px!important;
+  color:#ffffff!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  text-shadow:none!important;
+  backdrop-filter:blur(6px)!important;
+  -webkit-backdrop-filter:blur(6px)!important;
+}

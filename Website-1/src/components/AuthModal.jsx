@@ -1,5 +1,5 @@
 import ForgotPassword from './ForgotPassword';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     IconGraduation,
     IconEye,
@@ -19,8 +19,10 @@ import {
 } from './Icons';
 import { useFeedback } from './FeedbackProvider';
 import { FAKULTAS_PRODI, ANGKATAN_OPTIONS, parseNpm, validateNpmAcademic } from '../data/npmRules';
+import { WA_HELP, cleanWaInput, isValidWa } from '../utils/helpers';
 
 const LOCAL_USERS_KEY = 'kampus_market_registered_users';
+const API_BASE_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     const { showToast, showPopup } = useFeedback();
@@ -30,6 +32,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     const [hoveredBenefit, setHoveredBenefit] = useState(null);
     const [focusedField, setFocusedField] = useState('');
     const [formNotice, setFormNotice] = useState('');
+
 
     const defaultFaculty = 'Fakultas Teknik dan Teknologi Informasi (FTTI)';
 
@@ -48,8 +51,49 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
     const [showPassword, setShowPassword] = useState(false);
     const [isForgot, setIsForgot] = useState(false);
+    const [npmTaken, setNpmTaken] = useState(false);
+
+    // Begitu NPM 9 digit terisi, cek ke server apakah sudah terdaftar
+    useEffect(() => {
+        if (isLoginMode || !/^\d{9}$/.test(formData.registerNpm)) {
+            setNpmTaken(false);
+            return undefined;
+        }
+        let cancelled = false;
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/auth/check-npm?npm=${formData.registerNpm}`);
+                const data = await res.json();
+                if (!cancelled) setNpmTaken(Boolean(data.exists));
+            } catch {
+                if (!cancelled) setNpmTaken(false);
+            }
+        }, 350);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [isLoginMode, formData.registerNpm]);
 
     if (!isOpen) return null;
+
+    const warnNpmTaken = (npm) => {
+        setNpmTaken(true);
+        setFormNotice(`NPM ${npm} sudah terdaftar. Silakan masuk dengan akun tersebut.`);
+        showPopup({
+            type: 'warning',
+            badge: 'NPM Sudah Terdaftar',
+            title: 'NPM Sudah Terdaftar',
+            message: `NPM ${npm} sudah memiliki akun LanjutPakai. Silakan masuk memakai NPM tersebut, atau gunakan "Lupa kata sandi" jika kamu lupa sandinya.`,
+            confirmText: 'Masuk ke Akun',
+            onConfirm: () => {
+                setIsLoginMode(true);
+                setStep(1);
+                setFormNotice('');
+                setFormData((prev) => ({ ...prev, loginNpm: npm }));
+            }
+        });
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -71,6 +115,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             }));
             return;
         }
+        if (name === 'whatsapp') {
+            setFormData((prev) => ({ ...prev, whatsapp: cleanWaInput(value) }));
+            return;
+        }
         if (name === 'loginNpm') {
             const cleanInput = value.trim();
             setFormData((prev) => ({ ...prev, loginNpm: cleanInput }));
@@ -88,7 +136,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             prodi: formData.prodi
         })
         : '';
-    const isWaInvalid = formData.whatsapp.length > 0 && (!/^\d+$/.test(formData.whatsapp) || formData.whatsapp.length < 10);
+    const isWaInvalid = formData.whatsapp.length > 0 && !isValidWa(formData.whatsapp);
     const isPasswordMismatch = formData.confirmPassword && formData.password !== formData.confirmPassword;
 
     const getPasswordStrength = (pwd) => {
@@ -126,8 +174,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         setFormNotice('');
         let payload = { ...formData };
 
+
         if (isLoginMode) {
             const rawIdentifier = formData.loginNpm.trim();
+
             if (!rawIdentifier) {
                 setFocusedField('loginNpm');
                 setFormNotice('Masukkan NPM atau email kampusmu terlebih dahulu ya.');
@@ -209,7 +259,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             payload.email = (formData.email || `${formData.registerNpm}@student.unjaya.ac.id`).trim().toLowerCase();
         }
 
-        const endpoint = isLoginMode ? 'http://localhost:5000/api/login' : 'http://localhost:5000/api/register';
+        const endpoint = isLoginMode ? `${API_BASE_URL}/api/login` : `${API_BASE_URL}/api/register`;
         setIsSubmitting(true);
 
         try {
@@ -227,7 +277,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
             if (response.ok && result.success && result.user) {
                 saveLocalUser({ ...result.user, password: formData.password });
-                if (onLoginSuccess) onLoginSuccess(result.user);
+                if (onLoginSuccess) onLoginSuccess({ ...result.user, token: result.token });
                 onClose();
                 showToast({
                     type: 'success',
@@ -237,8 +287,13 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                         : 'Akun UNJAYA kamu sudah aktif. Yuk mulai jual atau cari barang preloved!'
                 });
             } else {
-                const errMsg = result.message || 'Periksa kembali NPM dan kata sandi kamu ya.';
-                setFormNotice(errMsg);
+                if (!isLoginMode && result.code === 'NPM_EXISTS') {
+                    setStep(1);
+                    warnNpmTaken(payload.npm);
+                } else {
+                    const errMsg = result.message || 'Periksa kembali NPM dan kata sandi kamu ya.';
+                    setFormNotice(errMsg);
+                }
             }
         } catch {
             // Fallback lokal otomatis ketika server backend sedang tidak aktif (mode offline / preview)
@@ -420,7 +475,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                     objectFit: 'cover'
                                 }}
                             />
-                            <span className="lp-brand">LanjutPakai</span>
+                            <span className="font-display lp-brand" style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', whiteSpace: 'nowrap' }}>Lanjut<span style={{ color: '#e3bc55' }}>Pakai</span></span>
                         </div>
 
                         <h2
@@ -437,7 +492,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                             {isLoginMode ? (
                                 <>
                                     Selamat datang kembali di{' '}
-                                    <span className="lp-brand" style={{ color: '#e3bc55' }}>LanjutPakai!</span>
+                                    <span className="font-display lp-brand" style={{ color: '#ffffff', fontWeight: 800 }}>Lanjut<span style={{ color: '#e3bc55' }}>Pakai</span></span>
                                 </>
                             ) : (
                                 <>
@@ -527,7 +582,13 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                         backgroundColor: '#ffffff'
                     }}
                 >
-                    {isForgot && <ForgotPassword initialEmail={formData.email} onBack={() => setIsForgot(false)} />}
+                    {isForgot && (
+                        <ForgotPassword
+                            initialEmail={formData.email}
+                            apiBaseUrl={API_BASE_URL}
+                            onBack={() => setIsForgot(false)}
+                        />
+                    )}
                     <button
                         type="button"
                         onClick={onClose}
@@ -824,6 +885,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             NPM UNJAYA terdiri dari 9 digit angka.
                                         </span>
                                     )}
+                                    {npmTaken && !isRegisterNpmInvalid && (
+                                        <span role="alert" style={{ fontSize: '12px', fontWeight: 700, color: '#b45309', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '10px', padding: '7px 10px', marginTop: '7px', display: 'block' }}>
+                                            ⚠️ NPM {formData.registerNpm} sudah terdaftar. Silakan masuk dengan akun tersebut.
+                                        </span>
+                                    )}
                                 </div>
 
                                 <div>
@@ -858,7 +924,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
                                 <button
                                     type="button"
-                                    onClick={() => {
+                                    onClick={async () => {
                                         if (!formData.registerNpm || !formData.name.trim() || isRegisterNpmInvalid) {
                                             setFormNotice('Lengkapi NPM 9 digit dan nama lengkapmu terlebih dahulu ya.');
                                             return;
@@ -867,6 +933,16 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         if (!npmInfo) {
                                             setFormNotice('NPM tidak dikenali sebagai NPM resmi UNJAYA. Periksa kembali angkanya ya.');
                                             return;
+                                        }
+                                        try {
+                                            const res = await fetch(`${API_BASE_URL}/api/auth/check-npm?npm=${formData.registerNpm}`);
+                                            const data = await res.json();
+                                            if (data.exists) {
+                                                warnNpmTaken(formData.registerNpm);
+                                                return;
+                                            }
+                                        } catch {
+                                            // Server tidak aktif: lanjut ke mode offline seperti sebelumnya
                                         }
                                         // Isi otomatis angkatan, fakultas, dan prodi sesuai NPM
                                         setFormData((prev) => ({
@@ -1031,7 +1107,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         type="button"
                                         onClick={() => {
                                             if (!formData.whatsapp || isWaInvalid) {
-                                                setFormNotice('Masukkan nomor WhatsApp aktif minimal 10 digit ya.');
+                                                setFormNotice(WA_HELP);
                                                 return;
                                             }
                                             if (npmAcademicError) {

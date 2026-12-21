@@ -301,3 +301,30 @@ button:has(> .km-nav-btn-label):not([data-lp=chat]):hover{background:#ffffff33!i
 /* font merek: LanjutPakai (Playfair Display) & UNJAYA MARKETPLACE (Cinzel) */
 .lp-brand,.lp-brand *{font-family:'Playfair Display','Georgia',serif!important;font-weight:800!important;letter-spacing:.2px!important}
 .lp-brand-sub{font-family:'Cinzel','Georgia',serif!important;font-weight:700!important;font-size:10.5px!important;letter-spacing:.16em!important}
+
+@keyframes lpFly{0%,100%{transform:translate(-2px,2px)}50%{transform:translate(3px,-3px)}}
+
+/* kartu identitas mahasiswa (foto, nama, prodi) */
+.lp-idcard{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;
+  padding:28px 20px 22px!important;border:1px solid #ffffff2e!important;border-radius:26px;
+  background:radial-gradient(circle at 88% 6%,#e3bc5566 0,transparent 45%),radial-gradient(circle at 6% 100%,#5a9e7c55 0,transparent 50%),linear-gradient(150deg,#0c2d20 0%,#1f5c41 58%,#2f7d5b 100%);
+  box-shadow:0 18px 38px #10362744,inset 0 1px 0 #ffffff26}
+.lp-idcard::before{content:'';position:absolute;z-index:-1;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;border:24px solid #ffffff0d}
+.lp-idcard::after{content:'';position:absolute;z-index:-1;left:-40px;bottom:-70px;width:170px;height:170px;border-radius:50%;background:#e3bc5517}
+.lp-idcard-avatar{position:relative;margin-bottom:14px;padding:4px;border-radius:50%;background:linear-gradient(135deg,#f6e3ab,#e3bc55 55%,#b98a2c);box-shadow:0 10px 24px #0a241a66}
+.lp-idcard-avatar>img,.lp-idcard-initials{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #0f3a29;background:linear-gradient(135deg,#f6e3ab,#e3bc55);color:#14321f;font-weight:800;font-size:28px}
+.lp-idcard-cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:#fff;color:#14321f;border:2px solid #e3bc55;box-shadow:0 4px 10px #0a241a55}
+.lp-idcard-name{font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.01em;color:#fff}
+.lp-idcard-prodi{margin-top:5px;font-size:13px;font-weight:600;color:#cfe8da}
+.lp-idcard-badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;color:#f6e3ab;background:#ffffff1a;border:1px solid #e3bc5566;backdrop-filter:blur(6px)}
+.lp-idcard-mini{padding:12px!important;border-radius:16px;background:radial-gradient(circle at 92% 0,#e3bc5555,transparent 55%),linear-gradient(150deg,#0c2d20,#1f5c41 70%,#2f7d5b);border:1px solid #e3bc5566;box-shadow:0 8px 18px #10362733}
+
+/* Pagination bernomor + render kartu yang ringan */
+.lp-pager{flex-wrap:wrap;gap:6px;margin-top:22px}
+.lp-pager button{min-width:38px;height:38px;padding:0 10px}
+.lp-pager button.is-current{background:#1f6f8b;border-color:#1f6f8b;color:#fff;cursor:default}
+.lp-pager-gap{min-width:18px;text-align:center;color:#64748b}
+.lp-grid>*{content-visibility:auto;contain-intrinsic-size:auto 300px}
+
+.lp-dev-otp{margin:0;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1px dashed #e3bc55;color:#5c4a0f;font-size:12.5px;font-weight:600;text-align:center}
+.lp-dev-otp strong{font-size:18px;letter-spacing:.25em;color:#14321f}

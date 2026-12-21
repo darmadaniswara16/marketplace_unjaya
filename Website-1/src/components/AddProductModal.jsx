@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { IconImages, IconCheckCircle, IconChevronLeft, IconChevronRight, IconMapPin, IconTag, IconX } from './Icons';
 import { useFeedback } from './FeedbackProvider';
+import { MAX_TITLE_LENGTH, WA_HELP, cleanWaInput, isValidWa } from '../utils/helpers';
 
 const CONDITION_OPTIONS = [
     { value: 'Seperti Baru (Mulus 99%)', label: 'Seperti Baru', desc: 'Mulus, jarang dipakai' },
@@ -105,6 +106,14 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
         if (name === 'price') {
             const digitsOnly = value.replace(/\D/g, '');
             setFormData((prev) => ({ ...prev, price: digitsOnly }));
+            return;
+        }
+        if (name === 'whatsapp') {
+            setFormData((prev) => ({ ...prev, whatsapp: cleanWaInput(value) }));
+            return;
+        }
+        if (name === 'title') {
+            setFormData((prev) => ({ ...prev, title: value.slice(0, MAX_TITLE_LENGTH) }));
             return;
         }
         setFormData((prev) => ({ ...prev, [name]: value }));
@@ -228,6 +237,18 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
             return;
         }
 
+        if (!isValidWa(formData.whatsapp)) {
+            showPopup({
+                type: 'warning',
+                badge: 'Kontak COD',
+                title: 'Format WhatsApp Belum Sesuai',
+                message: WA_HELP,
+                confirmText: 'Perbaiki Nomor',
+                onConfirm: () => focusField('whatsapp')
+            });
+            return;
+        }
+
         if (!formData.description || !formData.description.trim()) {
             showPopup({
                 type: 'warning',
@@ -284,6 +305,7 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
         try {
             const response = await fetch('http://localhost:5000/api/products', {
                 method: 'POST',
+                headers: currentUser?.token ? { Authorization: `Bearer ${currentUser.token}` } : {},
                 body: dataToSend
             });
 
@@ -292,6 +314,12 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
                 result = await response.json();
             } catch {
                 result = {};
+            }
+
+            if (response.status === 401) {
+                window.dispatchEvent(new Event('km_session_expired'));
+                if (onClose) onClose();
+                return;
             }
 
             if (response.ok && result.success) {
@@ -614,9 +642,16 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
                             placeholder="Contoh: Buku Algoritma & Struktur Data, Lampu Meja Belajar"
                             value={formData.title}
                             onChange={handleChange}
+                            maxLength={MAX_TITLE_LENGTH}
                             required
                             style={fieldStyle}
                         />
+                        <div style={{
+                            marginTop: '5px', textAlign: 'right', fontSize: '11.5px', fontWeight: '600',
+                            color: formData.title.length >= MAX_TITLE_LENGTH ? '#dc2626' : palette.textMuted
+                        }}>
+                            {formData.title.length}/{MAX_TITLE_LENGTH} karakter
+                        </div>
                     </div>
 
                     {/* 3. Kategori (Geser-geser / Swipe) & Merek */}
@@ -830,11 +865,18 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
                                 name="whatsapp"
                                 className="km-sell-field"
                                 placeholder="081234567890"
+                                inputMode="numeric"
+                                maxLength={13}
                                 value={formData.whatsapp}
                                 onChange={handleChange}
                                 required
                                 style={fieldStyle}
                             />
+                            {formData.whatsapp && !isValidWa(formData.whatsapp) && (
+                                <div style={{ marginTop: '5px', fontSize: '11.5px', fontWeight: '600', color: '#dc2626' }}>
+                                    Harus diawali 08 dan 10–13 digit.
+                                </div>
+                            )}
                         </div>
                     </div>
 

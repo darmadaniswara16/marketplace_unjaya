@@ -1,6 +1,7 @@
 import EditProfile from './components/EditProfile';
 import './desktop.css';
 import './pages.css';
+import './market.css';
 import { Component, useState, useEffect, useRef } from 'react';
 import ProductCatalog from './components/ProductCatalog';
 import ProductDetailView from './components/ProductDetailView';
@@ -8,6 +9,11 @@ import AuthModal from './components/AuthModal';
 import AddProductModal from './components/AddProductModal';
 import InfoModal from './components/InfoModal';
 import ChatModal from './components/ChatModal';
+import SellerProfileView from './components/SellerProfileView';
+import MyShopView from './components/MyShopView';
+import { appendDemoMessage, demoAutoReply } from './utils/demoChat';
+import { apiFetch, getStoredUser, SESSION_EXPIRED_EVENT } from './services/http';
+import { isOwnerOf, isServerProduct } from './utils/helpers';
 import { FeedbackProvider, useFeedback } from './components/FeedbackProvider';
 import {
   IconGraduation,
@@ -486,6 +492,59 @@ function AppContent() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatSeller, setChatSeller] = useState(null);
+  const [chatUnread, setChatUnread] = useState(0);
+  const [sellerProfile, setSellerProfile] = useState(null); // { userId | null, name }
+  const [profileFrom, setProfileFrom] = useState(null);       // barang asal saat membuka profil
+  const [productFromSeller, setProductFromSeller] = useState(null); // profil asal saat membuka barang
+
+  const closeDetailViews = () => {
+    setSelectedProduct(null);
+    setSellerProfile(null);
+    setProfileFrom(null);
+    setProductFromSeller(null);
+  };
+
+  // ref: { userId, name } (userId kosong untuk penjual contoh yang belum punya akun) atau angka userId
+  const openSellerProfile = (ref) => {
+    if (!currentUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    const target = typeof ref === 'object' && ref !== null ? ref : { userId: ref };
+    const hasId = target.userId !== undefined && target.userId !== null && target.userId !== '';
+    setProfileFrom(selectedProduct || null);
+    setProductFromSeller(null);
+    setSelectedProduct(null);
+    setSellerProfile({ userId: hasId ? Number(target.userId) : null, name: target.name || '' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openManageShop = () => {
+    closeDetailViews();
+    setMemberTab('iklan_saya');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openChatWith = (info) => {
+    if (!currentUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setChatSeller(info);
+    setIsChatOpen(true);
+  };
+
+  const openChatAboutProduct = (product) => openChatWith({
+    ...(product.userId ? { userId: product.userId } : { demo: true }),
+    name: product.seller,
+    prodi: product.prodi,
+    productId: product.id,
+    productTitle: product.title,
+    productPrice: Number(String(product.price || 0).replace(/\./g, '')) || 0,
+    productImage: product.image,
+    productCondition: product.condition,
+    productLocation: product.location
+  });
   const [productQna, setProductQna] = useState(() => {
     try {
       const saved = localStorage.getItem('km_product_qna');
@@ -504,6 +563,10 @@ function AppContent() {
   const handleAddProductQuestion = (product, questionText) => {
     const trimmed = String(questionText || '').trim();
     if (!product || !trimmed) return;
+    if (isOwnerOf(product, currentUser)) {
+      showToast({ type: 'info', title: 'Ini barangmu sendiri', message: 'Pertanyaan hanya bisa dikirim ke penjual lain.' });
+      return;
+    }
     const prodKey = String(product.id || product._id || product.title || 'default');
     const sellerName = product.seller || 'Mahasiswa UNJAYA';
     const newEntry = {
@@ -527,35 +590,49 @@ function AppContent() {
       [prodKey]: [newEntry, ...(prev[prodKey] || [])]
     }));
 
-    // Sinkronkan juga ke riwayat thread ChatModal agar muncul di daftar obrolan / ruang chat penjual
-    try {
-      const rawThreads = localStorage.getItem('km_chat_threads');
-      const parsedThreads = rawThreads ? JSON.parse(rawThreads) : {};
-      const existingThread = Array.isArray(parsedThreads[sellerName]) ? parsedThreads[sellerName] : [];
-      const syncedMsg = {
-        id: `qna-${newEntry.id}`,
-        timestamp: newEntry.id,
-        sender: 'me',
-        text: `[Tanya Penjual · ${product.title}]: ${trimmed}`,
-        time: newEntry.timeLabel,
-        read: true,
-        productCard: {
-          productId: prodKey,
-          title: product.title || 'Barang Preloved',
-          price: product.price || 0,
-          image: product.image || (Array.isArray(product.images) ? product.images[0] : ''),
-          condition: product.condition || 'Sangat Baik',
-          location: product.location || 'Kampus 1 UNJAYA',
-          sellerName
+    // Kirim juga sebagai pesan chat sungguhan ke penjual
+    if (currentUser && product.userId) {
+      apiFetch(`/api/chats/${product.userId}/messages`, {
+        method: 'POST',
+        json: { body: trimmed, productId: product.id }
+      }).then(({ ok, data }) => {
+        if (ok) {
+          showToast({
+            type: 'success',
+            title: 'Pertanyaan terkirim',
+            message: 'Penjual akan membalas lewat menu Chat.',
+            actionLabel: 'Buka Chat',
+            onAction: () => openChatAboutProduct(product)
+          });
+        } else if (data.code !== 'AUTH_REQUIRED') {
+          showToast({ type: 'error', title: 'Pertanyaan belum terkirim', message: data.message || 'Coba lagi sebentar lagi.' });
         }
-      };
-      const updatedThreads = {
-        ...parsedThreads,
-        [sellerName]: [...existingThread, syncedMsg]
-      };
-      localStorage.setItem('km_chat_threads', JSON.stringify(updatedThreads));
-      window.dispatchEvent(new Event('km_chat_threads_updated'));
-    } catch {}
+      });
+    } else if (currentUser) {
+      // Penjual contoh (belum punya akun): thread tersimpan di perangkat dengan balasan otomatis
+      const seller = { name: product.seller || 'Mahasiswa UNJAYA', prodi: product.prodi };
+      appendDemoMessage(seller, {
+        mine: true,
+        body: trimmed,
+        product: {
+          id: product.id,
+          title: product.title,
+          price: Number(String(product.price || 0).replace(/\./g, '')) || 0,
+          image: product.image,
+          status: 'active'
+        }
+      });
+      setTimeout(() => {
+        appendDemoMessage(seller, { mine: false, body: demoAutoReply(trimmed, product.condition, product.location) });
+      }, 1300);
+      showToast({
+        type: 'success',
+        title: 'Pertanyaan terkirim',
+        message: `Pertanyaanmu masuk ke chat dengan ${seller.name}.`,
+        actionLabel: 'Buka Chat',
+        onAction: () => openChatAboutProduct(product)
+      });
+    }
   };
   const [pointerPos, setPointerPos] = useState({ x: 50, y: 28 });
 
@@ -701,6 +778,40 @@ function AppContent() {
     reader.readAsDataURL(file);
   };
 
+  // Denyut status online + jumlah pesan belum dibaca
+  useEffect(() => {
+    if (!currentUser?.token) return undefined;
+    const beat = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const { ok, data } = await apiFetch('/api/presence', { method: 'POST' });
+      if (ok) setChatUnread(data.unread || 0);
+    };
+    beat();
+    const timer = setInterval(beat, 30000);
+    const onVisible = () => { if (document.visibilityState === 'visible') beat(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [currentUser?.token]);
+
+  // Token habis / belum ada (sesi lama) -> minta masuk ulang
+  useEffect(() => {
+    const onExpired = () => {
+      if (!getStoredUser()) return;
+      setCurrentUser(null);
+      localStorage.removeItem('kampus_market_user');
+      setIsChatOpen(false);
+      closeDetailViews();
+      setIsAuthModalOpen(true);
+      showToast({ type: 'info', title: 'Sesi berakhir', message: 'Silakan masuk kembali untuk melanjutkan.' });
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    if (currentUser?.id && !currentUser.token) onExpired();
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleLogout = async () => {
     const confirmed = await showConfirm({
       badge: 'Sesi Mahasiswa',
@@ -712,6 +823,7 @@ function AppContent() {
     });
     if (!confirmed) return;
     setCurrentUser(null);
+    setChatUnread(0);
     setMemberTab('semua');
     setIsUserMenuOpen(false);
     localStorage.removeItem('kampus_market_user');
@@ -734,7 +846,7 @@ function AppContent() {
       setMemberTab('iklan_saya');
       setSelectedCategory('Semua');
       setSearchTerm('');
-      setSelectedProduct(null);
+      closeDetailViews();
       setIsUserMenuOpen(false);
       showPopup({ type: 'success', badge: 'Penayangan berhasil',
         title: 'Produk berhasil ditayangkan!',
@@ -745,6 +857,7 @@ function AppContent() {
     }
   };
 
+  // Mengembalikan true jika berhasil. Barang di server dihapus lewat API (hanya pemilik yang diizinkan).
   const handleDeleteProduct = async (targetProductOrId) => {
     const targetObj = typeof targetProductOrId === 'object' && targetProductOrId !== null
       ? targetProductOrId
@@ -752,9 +865,22 @@ function AppContent() {
     const idStr = typeof targetProductOrId === 'object' && targetProductOrId !== null
       ? getProductKey(targetProductOrId)
       : String(targetProductOrId);
+
+    if (targetObj && isServerProduct(targetObj)) {
+      const { ok, data } = await apiFetch(`/api/products/${encodeURIComponent(idStr)}`, { method: 'DELETE' });
+      if (!ok) {
+        if (data.code !== 'AUTH_REQUIRED') {
+          showToast({ type: 'error', title: 'Gagal menghapus barang', message: data.message || 'Coba lagi sebentar lagi.' });
+        }
+        return false;
+      }
+      setProducts((prev) => prev.filter((p) => getProductKey(p) !== idStr));
+      return true;
+    }
+
+    // Barang contoh / lokal: disembunyikan di perangkat ini saja
     const sigStr = targetObj ? getProductSignature(targetObj) : '';
     const keysToRemove = [idStr, sigStr].filter(Boolean);
-
     setDeletedProductIds((prev) => {
       const next = Array.from(new Set([...prev.map(String), ...keysToRemove]));
       try {
@@ -762,26 +888,38 @@ function AppContent() {
       } catch {}
       return next;
     });
-
     setProducts((prev) =>
       prev.filter((p) => {
         const k = getProductKey(p);
-        const s = getProductSignature(p);
-        return (!idStr || k !== idStr) && (!sigStr || s !== sigStr);
+        const sg = getProductSignature(p);
+        return (!idStr || k !== idStr) && (!sigStr || sg !== sigStr);
       })
     );
+    return true;
+  };
 
-    if (selectedProduct && (getProductKey(selectedProduct) === idStr || (sigStr && getProductSignature(selectedProduct) === sigStr))) {
-      setSelectedProduct(null);
+  // Tandai terjual (sold=true) -> hilang dari beranda tapi tampil di profil; sold=false -> tampil lagi.
+  const handleMarkSold = async (product, sold = true) => {
+    if (!isServerProduct(product)) {
+      return sold ? handleDeleteProduct(product) : true;
     }
-
-    if (idStr) {
-      try {
-        await fetch(`http://localhost:5000/api/products/${encodeURIComponent(idStr)}`, {
-          method: 'DELETE'
-        });
-      } catch {}
+    const idStr = getProductKey(product);
+    const { ok, data } = await apiFetch(`/api/products/${encodeURIComponent(idStr)}/sold`, {
+      method: 'PATCH',
+      json: { sold }
+    });
+    if (!ok) {
+      if (data.code !== 'AUTH_REQUIRED') {
+        showToast({ type: 'error', title: 'Gagal memperbarui status', message: data.message || 'Coba lagi sebentar lagi.' });
+      }
+      return false;
     }
+    if (sold) {
+      setProducts((prev) => prev.filter((p) => getProductKey(p) !== idStr));
+    } else {
+      fetchProducts();
+    }
+    return true;
   };
 
   const handleToggleWishlist = (item) => {
@@ -800,7 +938,7 @@ function AppContent() {
         : `"${item.title}" siap kamu cek atau negosiasikan dengan penjual.`,
       actionLabel: exists ? undefined : 'Lihat Keranjang',
       onAction: exists ? undefined : () => {
-        setSelectedProduct(null);
+        closeDetailViews();
         setMemberTab('tersimpan');
         scrollToCatalog();
       }
@@ -823,13 +961,7 @@ function AppContent() {
 
   const parsePrice = (val) => Number(String(val || 0).replace(/\./g, '')) || 0;
 
-  const isMyProduct = (item) => {
-    if (!currentUser) return false;
-    return (
-      (item.sellerEmail && item.sellerEmail === currentUser.email) ||
-      (item.seller && currentUser.name && item.seller.toLowerCase() === currentUser.name.toLowerCase())
-    );
-  };
+  const isMyProduct = (item) => isOwnerOf(item, currentUser);
 
   const myProductsCount = currentUser ? products.filter(isMyProduct).length : 0;
   const savedProductsCount = products.filter((p) => wishlistIds.includes(String(p.id || p._id))).length;
@@ -887,7 +1019,7 @@ function AppContent() {
   };
 
   const handleSelectFooterCategory = (cat) => {
-    setSelectedProduct(null);
+    closeDetailViews();
     setMemberTab('semua');
     setSelectedCategory(cat);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -947,7 +1079,7 @@ function AppContent() {
           <div
             className="km-nav-brand"
             onClick={() => {
-              setSelectedProduct(null);
+              closeDetailViews();
               setSelectedCategory('Semua');
               setMemberTab('semua');
               setSearchTerm('');
@@ -1039,7 +1171,7 @@ function AppContent() {
             <button
               type="button"
               onClick={() => {
-                setSelectedProduct(null);
+                closeDetailViews();
                 setMemberTab((prev) => (prev === 'tersimpan' ? 'semua' : 'tersimpan'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -1149,7 +1281,7 @@ function AppContent() {
                     }}
                   >
                     {/* Header Kartu Profil + Foto Profil + Tombol Close */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '12px' }}>
+                    <div className="lp-idcard-mini" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
                         <div style={{ position: 'relative', flexShrink: 0 }}>
                           {currentUser.avatarUrl ? (
@@ -1161,7 +1293,7 @@ function AppContent() {
                                 height: '52px',
                                 borderRadius: '50%',
                                 objectFit: 'cover',
-                                border: '2px solid #2f7d5b'
+                                border: '2px solid #e3bc55'
                               }}
                             />
                           ) : (
@@ -1217,10 +1349,10 @@ function AppContent() {
                         </div>
 
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: '14.5px', fontWeight: '800', color: theme.textMain, lineHeight: 1.25, wordBreak: 'break-word' }}>
+                          <div className="font-display" style={{ fontSize: '14.5px', fontWeight: '800', color: '#ffffff', lineHeight: 1.25, wordBreak: 'break-word' }}>
                             {currentUser.name || 'Mahasiswa UNJAYA'}
                           </div>
-                          <div style={{ fontSize: '11.5px', fontWeight: '600', color: theme.accentGreen, marginTop: '2px' }}>
+                          <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#f0dca0', marginTop: '2px' }}>
                             {currentUser.prodi || 'Mahasiswa Aktif'}
                           </div>
                         </div>
@@ -1235,9 +1367,9 @@ function AppContent() {
                           width: '28px',
                           height: '28px',
                           borderRadius: '50%',
-                          border: `1px solid ${theme.border}`,
-                          backgroundColor: theme.cardBg,
-                          color: theme.textMuted,
+                          border: '1px solid rgba(255,255,255,0.28)',
+                          backgroundColor: 'rgba(255,255,255,0.14)',
+                          color: '#ffffff',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -1360,6 +1492,7 @@ function AppContent() {
                   : theme.cardBg,
                 color: currentUser ? theme.accentGreen : theme.textMain,
                 border: `1px solid ${currentUser ? 'rgba(47, 125, 91, 0.45)' : theme.border}`,
+                position: 'relative',
                 height: '38px',
                 padding: '0 13px',
                 borderRadius: '9999px',
@@ -1372,6 +1505,9 @@ function AppContent() {
              data-lp="chat">
               <IconMessageCircle size={16} />
               <span className="km-nav-btn-label">Chat</span>
+              {currentUser && chatUnread > 0 && (
+                <span className="mk-chat-unread-dot" aria-label={`${chatUnread} pesan belum dibaca`}>{chatUnread > 99 ? '99+' : chatUnread}</span>
+              )}
             </button>
           </div>
         </div>
@@ -1379,16 +1515,57 @@ function AppContent() {
       </nav>
 
       {/* ================= KONTEN UTAMA ================= */}
-      {selectedProduct ? (
+      {sellerProfile ? (
+        <SellerProfileView
+          key={sellerProfile.userId ?? `demo-${sellerProfile.name}`}
+          userId={sellerProfile.userId}
+          sellerName={sellerProfile.name}
+          localProducts={products}
+          currentUser={currentUser}
+          theme={theme}
+          backLabel={profileFrom ? 'Kembali ke Barang' : 'Kembali ke Katalog'}
+          onBack={() => {
+            if (profileFrom) {
+              setSelectedProduct(profileFrom);
+              setSellerProfile(null);
+              setProfileFrom(null);
+            } else {
+              closeDetailViews();
+            }
+          }}
+          onOpenProduct={(product) => {
+            setProductFromSeller(sellerProfile);
+            setProfileFrom(null);
+            setSellerProfile(null);
+            setSelectedProduct(product);
+          }}
+          onChatSeller={openChatWith}
+          onEditProfile={() => setIsEditProfile(true)}
+          formatProduct={formatProductFromBackend}
+          wishlistIds={wishlistIds}
+          onToggleWishlist={handleToggleWishlist}
+        />
+      ) : selectedProduct ? (
         <ProductDetailView
           product={selectedProduct}
-          onBack={() => setSelectedProduct(null)}
+          backLabel={productFromSeller ? 'Kembali ke Profil' : 'Kembali ke Katalog'}
+          onBack={() => {
+            if (productFromSeller) {
+              setSelectedProduct(null);
+              setSellerProfile(productFromSeller);
+              setProductFromSeller(null);
+            } else {
+              closeDetailViews();
+            }
+          }}
+          onManage={openManageShop}
+          onOpenSeller={openSellerProfile}
+          onChatSeller={openChatAboutProduct}
           currentUser={currentUser}
           onOpenAuth={() => setIsAuthModalOpen(true)}
           theme={theme}
           isWishlisted={wishlistIds.includes(String(selectedProduct.id || selectedProduct._id))}
           onToggleWishlist={handleToggleWishlist}
-          onDeleteProduct={handleDeleteProduct}
           productQuestions={productQna[String(selectedProduct.id || selectedProduct._id || selectedProduct.title || 'default')] || []}
           onAddProductQuestion={(qText) => handleAddProductQuestion(selectedProduct, qText)}
         />
@@ -1995,7 +2172,20 @@ function AppContent() {
           </div>
 
           {/* ================= KATALOG PRODUK / EMPTY STATE KONTEKSTUAL ================= */}
-          {memberTab !== 'semua' && filteredProducts.length === 0 ? (
+          {memberTab === 'iklan_saya' && currentUser ? (
+            <div className="km-section-pad" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 32px 48px' }}>
+              <MyShopView
+                currentUser={currentUser}
+                products={products}
+                theme={theme}
+                formatProduct={formatProductFromBackend}
+                onOpenProduct={(product) => setSelectedProduct(product)}
+                onMarkSold={handleMarkSold}
+                onDeleteProduct={handleDeleteProduct}
+                onAddProduct={handleSellClick}
+              />
+            </div>
+          ) : memberTab !== 'semua' && filteredProducts.length === 0 ? (
             <div className="km-section-pad" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 32px 48px' }}>
               <div
                 style={{
@@ -2067,6 +2257,7 @@ function AppContent() {
             <ProductCatalog
               products={filteredProducts}
               onSelectProduct={(product) => setSelectedProduct(product)}
+              onOpenSeller={openSellerProfile}
               onResetFilter={() => {
                 setSelectedCategory('Semua');
                 setMemberTab('semua');
@@ -2284,101 +2475,37 @@ function AppContent() {
           </div>
 
           {/* Kartu Utama Avatar & Identitas Mahasiswa */}
-          <div
-            style={{
-              background: isDarkMode
-                ? 'linear-gradient(135deg, #132d22 0%, #0f231a 100%)'
-                : 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)',
-              borderRadius: '22px',
-              padding: '20px 18px',
-              color: '#ffffff',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              boxShadow: '0 14px 32px rgba(6, 78, 59, 0.25)'
-            }}
-          >
-            <div style={{ position: 'relative', marginBottom: '12px' }}>
+          <div className="lp-idcard">
+            <div className="lp-idcard-avatar">
               {currentUser.avatarUrl ? (
-                <img
-                  src={currentUser.avatarUrl}
-                  alt={currentUser.name || 'Foto Profil'}
-                  style={{
-                    width: '82px',
-                    height: '82px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    border: '3px solid #5a9e7c'
-                  }}
-                />
+                <img src={currentUser.avatarUrl} alt={currentUser.name || 'Foto Profil'} />
               ) : (
-                <div
-                  style={{
-                    width: '82px',
-                    height: '82px',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #5a9e7c 0%, #2f7d5b 100%)',
-                    color: '#062016',
-                    fontWeight: '800',
-                    fontSize: '26px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '3px solid rgba(255,255,255,0.28)'
-                  }}
-                >
-                  {getUserInitials(currentUser)}
-                </div>
+                <div className="lp-idcard-initials">{getUserInitials(currentUser)}</div>
               )}
               <button
                 type="button"
                 onClick={() => setIsEditProfile(true)}
                 aria-label="Ubah Foto Profil"
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  right: 0,
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: '#fbbf24',
-                  color: '#14221b',
-                  border: '2px solid #064e3b',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  padding: 0
-                }}
+                className="lp-idcard-cam"
               >
                 <IconCamera size={13} />
               </button>
             </div>
 
-            <div style={{ fontSize: '18px', fontWeight: '800', lineHeight: 1.25 }}>
+            <div className="lp-idcard-name font-display">
               {currentUser.name || 'Mahasiswa UNJAYA'}
             </div>
-            <div style={{ fontSize: '13px', fontWeight: '600', color: '#a7f3d0', marginTop: '4px' }}>
+            <div className="lp-idcard-prodi">
               {currentUser.prodi || 'Mahasiswa Aktif'}
             </div>
-            <span
-              style={{
-                marginTop: '10px',
-                fontSize: '11px',
-                fontWeight: '700',
-                backgroundColor: 'rgba(255,255,255,0.14)',
-                color: '#f0dca0',
-                padding: '4px 12px',
-                borderRadius: '9999px'
-              }}
-            >
+            <span className="lp-idcard-badge">
+              <IconShieldCheck size={13} />
               Terverifikasi Mahasiswa UNJAYA
             </span>
           </div>
 
           {/* Ringkasan Aktivitas Akun */}
-          <button type="button" className="lp-edit-btn" onClick={() => setIsEditProfile(true)}><span className="lp-edit-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg></span>
+                    <button type="button" className="lp-edit-btn" onClick={() => setIsEditProfile(true)}><span className="lp-edit-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg></span>
             <span className="lp-edit-txt"><b>Edit Profil</b><small>Foto, nama, prodi, dan WhatsApp</small></span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </button>
@@ -2474,7 +2601,7 @@ function AppContent() {
           type="button"
           onClick={() => {
             setIsUserMenuOpen(false);
-            setSelectedProduct(null);
+            closeDetailViews();
             setMemberTab('semua');
             setSelectedCategory('Semua');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2494,7 +2621,7 @@ function AppContent() {
           type="button"
           onClick={() => {
             setIsUserMenuOpen(false);
-            setSelectedProduct(null);
+            closeDetailViews();
             setMemberTab('tersimpan');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
@@ -2537,7 +2664,7 @@ function AppContent() {
               setIsAuthModalOpen(true);
               return;
             }
-            setSelectedProduct(null);
+            closeDetailViews();
             setMemberTab('iklan_saya');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
@@ -2595,22 +2722,15 @@ function AppContent() {
 
       <ChatModal
         isOpen={Boolean(isChatOpen && currentUser)}
-        onClose={() => {
-          setIsChatOpen(false);
-          try {
-            const raw = localStorage.getItem('km_product_qna');
-            if (raw) setProductQna(JSON.parse(raw));
-          } catch {}
-        }}
+        onClose={() => setIsChatOpen(false)}
         currentUser={currentUser}
-        onOpenAuth={() => {
-          setIsChatOpen(false);
-          setIsAuthModalOpen(true);
-        }}
-        products={products}
         initialSeller={chatSeller}
         theme={theme}
-        productQna={productQna}
+        onUnreadChange={setChatUnread}
+        onOpenSeller={(ref) => {
+          setIsChatOpen(false);
+          openSellerProfile(ref);
+        }}
       />
     </div>
   );
@@ -2648,11 +2768,281 @@ class AppErrorBoundary extends Component {
   }
 }
 
+const SPLASH_WORDS = [
+  { text: 'Lanjut', className: 'is-white' },
+  { text: 'Pakai', className: 'is-gold' }
+];
+
+// Karakter mahasiswa kartun 3D, sudut pandang tiga perempat menghadap +x (kaki di 0,0).
+// extend="near": tangan KANAN terjulur; bahu kanan ada di sisi kiri layar sehingga lengan menyilang di depan dada menuju lawan bicara di kanan.
+// extend="far": karakter akan dicerminkan (menghadap kiri), sehingga tangan KANAN-nya adalah lengan jauh yang dilukis di belakang badan.
+function Student3D({ skin, skinShade, hair, hairHex, shirt, shirtHex, shirtDark, pants, pack, glasses = false, quiff = false, extend = 'near' }) {
+  const skinFill = `url(#${skin})`;
+  return (
+    <>
+      <ellipse cx="3" cy="3" rx="42" ry="8" fill="#0f3b28" opacity=".3" filter="url(#lpScBlur)" />
+      <g className="lp-sc-leg is-b">
+        <rect x="0" y="-62" width="17" height="54" rx="7" fill={`url(#${pants})`} opacity=".92" />
+        <path d="M-2 0 Q-3 -11 7 -12 L19 -12 Q31 -10 33 -2 Q33 0 29 0 Z" fill="url(#lpGrShoe)" />
+        <path d="M-1 -1 L31 -1" stroke="#cfd8dc" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <g className="lp-sc-leg">
+        <rect x="-18" y="-62" width="17" height="54" rx="7" fill={`url(#${pants})`} />
+        <path d="M-20 0 Q-21 -11 -11 -12 L1 -12 Q13 -10 15 -2 Q15 0 11 0 Z" fill="url(#lpGrShoe)" />
+        <path d="M-19 -1 L13 -1" stroke="#cfd8dc" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <rect x="-39" y="-103" width="17" height="46" rx="8" fill={pack} />
+      <path d="M-36 -86 H-24" stroke="#00000022" strokeWidth="2" strokeLinecap="round" />
+      {extend === 'near' ? (
+        <>
+          <path d="M14 -100 Q31 -84 28 -64" stroke={shirtDark} strokeWidth="14" strokeLinecap="round" fill="none" />
+          <circle cx="28" cy="-60" r="7.5" fill={skinFill} />
+        </>
+      ) : (
+        <>
+          <path d="M4 -101 Q32 -104 56 -89" stroke={shirtDark} strokeWidth="15" strokeLinecap="round" fill="none" />
+          <circle cx="61" cy="-83" r="8.5" fill={skinFill} />
+          <ellipse cx="63" cy="-88" rx="3.2" ry="4.6" transform="rotate(35 63 -88)" fill={skinFill} />
+        </>
+      )}
+      <path d="M-25 -100 Q-25 -111 -15 -111 L15 -111 Q26 -111 26 -100 L24 -56 Q0 -50 -24 -56 Z" fill={`url(#${shirt})`} />
+      <path d="M-21 -104 Q-17 -108 -8 -108 L-10 -62 Q-19 -64 -22 -67 Z" fill="#ffffff" opacity=".14" />
+      <path d="M5 -110 L8 -83 M15 -108 L15 -83" stroke="#e3bc55" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <rect x="5" y="-83" width="12" height="14" rx="2.5" fill="#ffffff" />
+      <circle cx="11" cy="-78" r="2.3" fill="#e3bc55" />
+      {extend === 'near' ? (
+        <>
+          <path d="M-15 -93 Q22 -97 56 -87" stroke={shirtHex} strokeWidth="15" strokeLinecap="round" fill="none" />
+          <path d="M-9 -98 Q24 -103 50 -94" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".22" />
+          <circle cx="61" cy="-83" r="8.5" fill={skinFill} />
+          <ellipse cx="63" cy="-88" rx="3.2" ry="4.6" transform="rotate(35 63 -88)" fill={skinFill} />
+        </>
+      ) : (
+        <>
+          <path d="M-10 -100 Q-24 -84 -19 -64" stroke={shirtHex} strokeWidth="15" strokeLinecap="round" fill="none" />
+          <circle cx="-19" cy="-60" r="8" fill={skinFill} />
+        </>
+      )}
+      <rect x="-3" y="-120" width="15" height="15" rx="5.5" fill={skinShade} />
+      <ellipse cx="4" cy="-135" rx="28" ry="27.5" fill={skinFill} />
+      <ellipse cx="32.5" cy="-126" rx="5" ry="4.3" fill={skinFill} />
+      <ellipse cx="32.5" cy="-122.6" rx="3" ry="1.3" fill={skinShade} opacity=".4" />
+      <circle cx="8.5" cy="-123" r="5.4" fill="#ff8a8a" opacity=".3" />
+      <circle cx="27.5" cy="-124" r="3.6" fill="#ff8a8a" opacity=".25" />
+      <ellipse cx="9" cy="-134" rx="6.8" ry="8.5" fill="#ffffff" />
+      <ellipse cx="24" cy="-134" rx="4.7" ry="8" fill="#ffffff" />
+      <circle cx="11.3" cy="-134" r="5.1" fill="url(#lpGrIris)" />
+      <circle cx="25.6" cy="-134" r="3.9" fill="url(#lpGrIris)" />
+      <circle cx="12" cy="-134" r="2.6" fill="#140d0a" />
+      <circle cx="26" cy="-134" r="2.1" fill="#140d0a" />
+      <circle cx="9.9" cy="-137" r="1.9" fill="#ffffff" />
+      <circle cx="24.4" cy="-136.6" r="1.4" fill="#ffffff" />
+      <circle cx="13.4" cy="-131.4" r=".9" fill="#ffffff" opacity=".85" />
+      <path d="M2.5 -141 Q9 -144.5 15.5 -141 M20 -141 Q24.5 -143.4 28.5 -140.6" stroke="#1d1613" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".55" />
+      <path d="M1.5 -147 Q9 -152 16 -147.6 M19.5 -147.6 Q25 -151 29.5 -147" stroke={hairHex} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d="M11.5 -120 Q19.5 -107 27 -120 Q19.5 -116.4 11.5 -120 Z" fill="#7a2530" />
+      <path d="M13.4 -119.4 Q19.5 -116 25.2 -119.4 L24.2 -117.7 Q19.5 -114.8 14.4 -117.7 Z" fill="#ffffff" />
+      <ellipse cx="19.5" cy="-112.3" rx="3.5" ry="1.7" fill="#f08a8a" />
+      <circle cx="-10" cy="-132" r="5.8" fill={skinFill} />
+      <ellipse cx="-10" cy="-132" rx="2.3" ry="3.3" fill={skinShade} opacity=".55" />
+      {glasses && (
+        <>
+          <circle cx="9" cy="-134" r="10.2" fill="#cfe9ff" fillOpacity=".16" stroke="#24304a" strokeWidth="2.3" />
+          <ellipse cx="24" cy="-134" rx="7.2" ry="9.6" fill="#cfe9ff" fillOpacity=".12" stroke="#24304a" strokeWidth="2.3" />
+          <path d="M-1 -136 L-8 -134" stroke="#24304a" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M3 -141 Q6 -143.5 10 -142.4" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity=".7" />
+        </>
+      )}
+      {quiff ? (
+        <>
+          <path d="M-27 -126 C-37 -163 -10 -183 14 -179 C38 -177 45 -157 35 -143 C30 -152 23 -157 12 -157 C2 -157 -4 -151 -4 -141 C-5 -134 -8 -128 -14 -126 C-19 -121 -25 -118 -27 -126 Z" fill={`url(#${hair})`} />
+          <ellipse cx="17" cy="-173" rx="17" ry="10" transform="rotate(-14 17 -173)" fill={`url(#${hair})`} />
+          <path d="M-2 -172 Q10 -181 26 -175" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".28" />
+        </>
+      ) : (
+        <>
+          <path d="M-27 -126 C-35 -161 -9 -179 14 -175 C32 -171 39 -155 34 -144 C29 -151 22 -154 14 -153 C6 -152 -2 -148 -4 -140 C-6 -134 -8 -128 -14 -126 C-19 -121 -25 -118 -27 -126 Z" fill={`url(#${hair})`} />
+          <path d="M-14 -167 Q2 -175 20 -169" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".28" />
+        </>
+      )}
+    </>
+  );
+}
+
+function SplashScene() {
+  return (
+    <svg className="lp-splash-scene" viewBox="0 0 480 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <filter id="lpScBlur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4" /></filter>
+        <linearGradient id="lpGrGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4aa37a" /><stop offset="1" stopColor="#1b5a3f" /></linearGradient>
+        <linearGradient id="lpGrHill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e1f1e8" /><stop offset="1" stopColor="#bfe0cd" /></linearGradient>
+        <linearGradient id="lpGrHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b4dfc6" /><stop offset="1" stopColor="#77bd98" /></linearGradient>
+        <linearGradient id="lpGrBuild" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f1f8fd" /><stop offset="1" stopColor="#bcd8ee" /></linearGradient>
+        <radialGradient id="lpGrLeaf" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#b9e6c9" /><stop offset=".6" stopColor="#6cb98f" /><stop offset="1" stopColor="#3f8f68" /></radialGradient>
+        <linearGradient id="lpGrTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a47b55" /><stop offset="1" stopColor="#6f4e33" /></linearGradient>
+        <radialGradient id="lpGrSkinA" cx=".35" cy=".3" r=".85"><stop offset="0" stopColor="#ffe0c2" /><stop offset=".55" stopColor="#f3bf92" /><stop offset="1" stopColor="#d99a6b" /></radialGradient>
+        <radialGradient id="lpGrSkinB" cx=".35" cy=".3" r=".85"><stop offset="0" stopColor="#f7cfa4" /><stop offset=".55" stopColor="#e2a576" /><stop offset="1" stopColor="#bd7d4f" /></radialGradient>
+        <linearGradient id="lpGrHairA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5b463d" /><stop offset="1" stopColor="#1e1918" /></linearGradient>
+        <linearGradient id="lpGrHairB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4a352a" /><stop offset="1" stopColor="#15100e" /></linearGradient>
+        <linearGradient id="lpGrShirtA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#52b585" /><stop offset=".55" stopColor="#2f7d5b" /><stop offset="1" stopColor="#1f5c41" /></linearGradient>
+        <linearGradient id="lpGrShirtB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#86c8f4" /><stop offset=".55" stopColor="#4f9fd8" /><stop offset="1" stopColor="#2f6fa8" /></linearGradient>
+        <linearGradient id="lpGrPantsA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4a77a3" /><stop offset="1" stopColor="#223c5c" /></linearGradient>
+        <linearGradient id="lpGrPantsB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6a7f93" /><stop offset="1" stopColor="#35485a" /></linearGradient>
+        <linearGradient id="lpGrShoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#c9d4d9" /></linearGradient>
+        <radialGradient id="lpGrIris" cx=".4" cy=".35" r=".8"><stop offset="0" stopColor="#a8703f" /><stop offset="1" stopColor="#3a2216" /></radialGradient>
+        <linearGradient id="lpGrBook" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4cb083" /><stop offset="1" stopColor="#1f5c41" /></linearGradient>
+        <linearGradient id="lpGrNote" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#cfe8d8" /></linearGradient>
+      </defs>
+
+      <path d="M-700 214 Q-120 150 120 184 T560 176 T1200 188 L1200 320 L-700 320 Z" fill="url(#lpGrHill1)" />
+
+      <g>
+        <rect x="346" y="150" width="104" height="38" fill="url(#lpGrBuild)" />
+        <path d="M338 150 L398 120 L458 150 Z" fill="#c4dcee" />
+        <path d="M398 120 L458 150 L398 150 Z" fill="#a9c9e2" opacity=".6" />
+        {[356, 374, 392, 410, 428].map((x) => (
+          <rect key={x} x={x} y="156" width="8" height="32" rx="3" fill="#ffffff" opacity=".95" />
+        ))}
+        <rect x="342" y="186" width="112" height="6" rx="2" fill="#a7c6df" />
+      </g>
+
+      <g>
+        <ellipse cx="62" cy="196" rx="26" ry="5" fill="#2f7d5b" opacity=".16" filter="url(#lpScBlur)" />
+        <rect x="58" y="146" width="8" height="50" rx="3" fill="url(#lpGrTrunk)" />
+        <circle cx="62" cy="132" r="27" fill="url(#lpGrLeaf)" />
+        <circle cx="42" cy="146" r="17" fill="url(#lpGrLeaf)" />
+        <circle cx="82" cy="145" r="18" fill="url(#lpGrLeaf)" />
+      </g>
+
+      <path d="M-700 230 Q-100 184 140 206 T600 200 T1200 210 L1200 320 L-700 320 Z" fill="url(#lpGrHill2)" />
+
+      <g transform="translate(0 207) scale(.3)" opacity=".5">
+        <g className="lp-sc-far">
+          <Student3D skin="lpGrSkinA" skinShade="#d99a6b" hair="lpGrHairA" hairHex="#2a211f" shirt="lpGrShirtB" shirtHex="#4f9fd8" shirtDark="#3a82bd" pants="lpGrPantsA" pack="#e3bc55" />
+        </g>
+      </g>
+      <g transform="translate(0 207) scale(.3)" opacity=".5">
+        <g className="lp-sc-far is-rev">
+          <g transform="scale(-1 1)">
+            <Student3D skin="lpGrSkinB" skinShade="#bd7d4f" hair="lpGrHairB" hairHex="#241a14" shirt="lpGrShirtA" shirtHex="#2f7d5b" shirtDark="#256a4b" pants="lpGrPantsB" pack="#6aa7d8" quiff extend="far" />
+          </g>
+        </g>
+      </g>
+
+      <rect x="-1000" y="224" width="2500" height="140" fill="url(#lpGrGround)" />
+      <rect x="-1000" y="224" width="2500" height="3" fill="#e3bc55" opacity=".75" />
+      <rect x="-1000" y="227" width="2500" height="10" fill="#ffffff" opacity=".1" />
+
+      <g transform="translate(150 226)">
+        <g className="lp-sc-walk-l">
+          <g className="lp-sc-hop">
+            <g className="lp-sc-bob">
+              <Student3D skin="lpGrSkinA" skinShade="#d99a6b" hair="lpGrHairA" hairHex="#2a211f" shirt="lpGrShirtA" shirtHex="#2f7d5b" shirtDark="#256a4b" pants="lpGrPantsA" pack="#e3bc55" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(330 226)">
+        <g className="lp-sc-walk-r">
+          <g className="lp-sc-hop is-b">
+            <g className="lp-sc-bob is-b">
+              <g transform="scale(-1 1)">
+                <Student3D skin="lpGrSkinB" skinShade="#bd7d4f" hair="lpGrHairB" hairHex="#241a14" shirt="lpGrShirtB" shirtHex="#4f9fd8" shirtDark="#3a82bd" pants="lpGrPantsB" pack="#2f7d5b" glasses quiff extend="far" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(218 147)">
+        <g className="lp-sc-book">
+          <rect x="-12" y="-16" width="24" height="32" rx="3.5" fill="url(#lpGrBook)" />
+          <rect x="-12" y="-16" width="6" height="32" rx="3" fill="#174d36" />
+          <rect x="9" y="-14" width="3" height="28" rx="1" fill="#fffaf0" />
+          <rect x="-2" y="-8" width="10" height="3" rx="1.5" fill="#f6e3ab" />
+          <circle cx="3" cy="6" r="3.4" fill="#e3bc55" />
+          <path d="M-12 -12 Q0 -17 12 -12" stroke="#ffffff" strokeWidth="1.8" fill="none" opacity=".4" />
+        </g>
+      </g>
+      <g transform="translate(262 149) rotate(-6)">
+        <g className="lp-sc-money">
+          <rect x="-16" y="-9.5" width="32" height="19" rx="3.5" fill="url(#lpGrNote)" stroke="#2f7d5b" strokeWidth="1.6" />
+          <circle cx="0" cy="0" r="5.4" fill="#e3bc55" stroke="#c8981a" strokeWidth="1" />
+          <circle cx="-10.5" cy="0" r="1.5" fill="#2f7d5b" />
+          <circle cx="10.5" cy="0" r="1.5" fill="#2f7d5b" />
+          <path d="M-14 -6.5 H-7 M7 6.5 H14" stroke="#2f7d5b" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+      </g>
+
+      <g transform="translate(240 74)">
+        <g className="lp-sc-deal">
+          <circle r="18" fill="#2f7d5b" stroke="#ffffff" strokeWidth="3.4" />
+          <circle cx="-5" cy="-6" r="7" fill="#ffffff" opacity=".18" />
+          <path d="M-7.5 0.5 L-2.5 5.8 L8.5 -5.5" stroke="#ffffff" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function ApkSplashScreen({ onComplete }) {
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  useEffect(() => {
+    const leaveTimer = window.setTimeout(() => setIsLeaving(true), 4300);
+    const completeTimer = window.setTimeout(onComplete, 5000);
+    return () => {
+      window.clearTimeout(leaveTimer);
+      window.clearTimeout(completeTimer);
+    };
+  }, [onComplete]);
+
+  let letterIndex = 0;
+
+  return (
+    <div className={`lp-splash${isLeaving ? ' is-leaving' : ''}`} role="status" aria-label="Memuat LanjutPakai">
+      <div className="lp-splash-blob is-green" />
+      <div className="lp-splash-blob is-blue" />
+      <i className="lp-splash-cloud c1" />
+      <i className="lp-splash-cloud c2" />
+      <i className="lp-splash-cloud c3" />
+      <SplashScene />
+      <div className="lp-splash-content">
+        <div className="lp-splash-logo-wrap">
+          <img src="/lp-logo.png" alt="Logo LanjutPakai" className="lp-splash-logo" />
+        </div>
+
+        <h1 className="lp-splash-wordmark font-display lp-brand" aria-label="LanjutPakai">
+          {SPLASH_WORDS.map((word) => (
+            <span key={word.text} className={`lp-splash-word ${word.className}`} aria-hidden="true">
+              {word.text.split('').map((letter) => {
+                const index = letterIndex++;
+                return <span key={`${word.text}-${index}`} className="lp-splash-letter" style={{ '--i': index }}>{letter}</span>;
+              })}
+            </span>
+          ))}
+        </h1>
+
+        <div className="lp-splash-sub" aria-hidden="true">
+          <b /><span className="lp-brand-sub">UNJAYA MARKETPLACE</span><b />
+        </div>
+        <p className="lp-splash-tagline">Belanja Tenang, Dekat dengan Teman</p>
+        <div className="lp-splash-dots" aria-hidden="true"><span /><span /><span /></div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  // Splash tampil setiap membuka web / APK sebelum beranda (tambahkan ?nosplash di URL untuk melewatinya)
+  const [showApkSplash, setShowApkSplash] = useState(() => !new URLSearchParams(window.location.search).has('nosplash'));
+
   return (
     <AppErrorBoundary>
       <FeedbackProvider isDarkMode={false}>
         <AppContent />
+        {showApkSplash && <ApkSplashScreen onComplete={() => setShowApkSplash(false)} />}
       </FeedbackProvider>
     </AppErrorBoundary>
   );

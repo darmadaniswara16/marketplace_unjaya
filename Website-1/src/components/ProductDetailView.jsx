@@ -14,9 +14,11 @@ import {
     IconChevronLeft,
     IconChevronRight,
     IconX,
+    IconCheckCircle,
     getCategoryIcon
 } from './Icons';
 import { useFeedback } from './FeedbackProvider';
+import { isOwnerOf, toWaLink } from '../utils/helpers';
 
 export default function ProductDetailView({
     product,
@@ -26,7 +28,10 @@ export default function ProductDetailView({
     theme,
     isWishlisted = false,
     onToggleWishlist,
-    onDeleteProduct,
+    onManage,
+    onOpenSeller,
+    onChatSeller,
+    backLabel = 'Kembali ke Katalog',
     productQuestions = [],
     onAddProductQuestion
 }) {
@@ -55,10 +60,10 @@ export default function ProductDetailView({
 
     const isDark = theme.bg === '#0b1913' || theme.bg === '#08140f';
 
-    const isOwner = currentUser && (
-        (product.sellerEmail && product.sellerEmail === currentUser.email) ||
-        (product.seller && currentUser.name && product.seller.toLowerCase() === currentUser.name.toLowerCase())
-    );
+    const isOwner = isOwnerOf(product, currentUser);
+    const isSold = product.status === 'sold';
+    const canChatInApp = Boolean(onChatSeller && !isOwner && !isSold);
+    const canOpenProfile = Boolean(onOpenSeller && currentUser);
 
     const nextImage = () => setActiveImgIndex((prev) => (prev + 1) % images.length);
     const prevImage = () => setActiveImgIndex((prev) => (prev - 1 + images.length) % images.length);
@@ -80,9 +85,8 @@ export default function ProductDetailView({
             onOpenAuth();
             return;
         }
-        const phone = product.whatsapp || '6281234567890';
         const text = `Halo kak ${product.seller || ''}, saya ${currentUser.name || 'mahasiswa UNJAYA'} tertarik dengan barang *${product.title}* (Rp ${numericPrice.toLocaleString('id-ID')}) di LanjutPakai. Masih tersedia kak?`;
-        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+        window.open(toWaLink(product.whatsapp || '6281234567890', text), '_blank');
     };
 
     const handleSaveClick = () => {
@@ -126,6 +130,10 @@ export default function ProductDetailView({
     };
 
     const sellerName = currentUser ? (product.seller || 'Mahasiswa UNJAYA') : 'Mahasiswa UNJAYA';
+    const SellerWrap = canOpenProfile ? 'button' : 'div';
+    const sellerWrapProps = canOpenProfile
+        ? { type: 'button', className: 'mk-seller-link', onClick: () => onOpenSeller({ userId: product.userId, name: product.seller }), title: `Lihat profil ${product.seller || 'penjual'}` }
+        : { style: { display: 'flex', alignItems: 'center', gap: '13px' } };
     const sellerInitials = sellerName
         .split(' ')
         .slice(0, 2)
@@ -134,7 +142,6 @@ export default function ProductDetailView({
 
     const softSurface = isDark ? 'rgba(18, 38, 29, 0.88)' : '#ffffff';
     const subtleCard = isDark ? 'rgba(12, 29, 22, 0.78)' : '#f8faf8';
-    const warmTint = isDark ? 'rgba(251, 191, 36, 0.14)' : '#fef9c3';
     const mintTint = isDark ? 'rgba(47, 125, 91, 0.16)' : '#ecfdf5';
     const subtleShadow = isDark
         ? '0 18px 40px rgba(0, 0, 0, 0.28)'
@@ -179,7 +186,7 @@ export default function ProductDetailView({
                             }}
                         >
                             <IconArrowLeft size={19} />
-                            <span>Kembali ke Katalog</span>
+                            <span>{backLabel}</span>
                         </button>
 
                         <div style={{
@@ -407,33 +414,12 @@ export default function ProductDetailView({
 
                     {/* KOLOM KANAN: INFORMASI INTERAKTIF, SIMULASI NEGO & KONTAK */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                        {/* Status Kondisi & Nego */}
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <span style={{
-                                backgroundColor: warmTint,
-                                color: isDark ? '#e3bc55' : '#92400e',
-                                padding: '6px 14px',
-                                borderRadius: '9999px',
-                                fontSize: '12.5px',
-                                fontWeight: '700'
-                            }}>
-                                Kondisi: {product.condition || 'Sangat Baik'}
-                            </span>
-
-                            {product.isNego !== false && (
-                                <span style={{
-                                    display: 'inline-flex', alignItems: 'center', gap: '5px',
-                                    backgroundColor: mintTint,
-                                    color: theme.accentGreen,
-                                    padding: '6px 14px',
-                                    borderRadius: '9999px',
-                                    fontSize: '12.5px',
-                                    fontWeight: '700'
-                                }}>
-                                    <span>Bisa Nego Santai</span>
-                                </span>
-                            )}
-                        </div>
+                        {isSold && (
+                            <div className="mk-sold-banner" role="status">
+                                <IconCheckCircle size={20} />
+                                <span>Barang ini sudah terjual{product.soldAt ? ` pada ${new Date(product.soldAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.</span>
+                            </div>
+                        )}
 
                         {/* Judul & Harga */}
                         <div className="lp-pdp-head">
@@ -508,14 +494,53 @@ export default function ProductDetailView({
 
                             {activeDetailTab === 'deskripsi' ? (
                                 <>
+                                    <div className="mk-facts">
+                                        <div className="mk-fact mk-fact--condition">
+                                            <span className="mk-fact-ico"><IconCheckCircle size={20} /></span>
+                                            <div>
+                                                <small>Kondisi</small>
+                                                <b>{product.condition || 'Sangat Baik'}</b>
+                                            </div>
+                                        </div>
+                                        <div className={`mk-fact mk-fact--nego${product.isNego === false ? ' is-fixed' : ''}`}>
+                                            <span className="mk-fact-ico"><IconHandshake size={20} /></span>
+                                            <div>
+                                                <small>Harga</small>
+                                                <b>{product.isNego === false ? 'Harga pas' : 'Bisa nego'}</b>
+                                            </div>
+                                        </div>
+                                        <div className="mk-fact mk-fact--plain">
+                                            <span className="mk-fact-ico"><IconCheck size={18} /></span>
+                                            <div>
+                                                <small>Stok</small>
+                                                <b style={{ color: Number(product.stock ?? 1) > 0 ? undefined : '#ef4444' }}>
+                                                    {Number(product.stock ?? 1) > 0 ? `Tersedia (${product.stock || 1} unit)` : 'Stok habis'}
+                                                </b>
+                                            </div>
+                                        </div>
+                                        <div className="mk-fact mk-fact--plain">
+                                            <span className="mk-fact-ico"><IconPackage size={18} /></span>
+                                            <div>
+                                                <small>Estimasi Berat</small>
+                                                <b>{product.weight || '500g'}</b>
+                                            </div>
+                                        </div>
+                                        <div className="mk-fact mk-fact--plain span-2">
+                                            <span className="mk-fact-ico"><IconMapPin size={18} /></span>
+                                            <div>
+                                                <small>Area Kampus</small>
+                                                <b>{product.location || 'Kampus 1 UNJAYA'}</b>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div style={{
                                         display: 'flex',
                                         flexDirection: 'column',
                                         gap: '8px',
                                         fontSize: '14px',
                                         color: theme.textMain,
-                                        lineHeight: '1.68',
-                                        marginBottom: '16px'
+                                        lineHeight: '1.68'
                                     }}>
                                         {descriptionLines.map((line, idx) => (
                                             /^\[.*\]$/.test(line.trim()) ? (
@@ -527,45 +552,6 @@ export default function ProductDetailView({
                                                 </dl>
                                             ) : <p key={idx} style={{ margin: 0 }}>{line}</p>
                                         ))}
-                                    </div>
-
-                                    <div style={{
-                                        display: 'grid',
-                                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                                        gap: '8px',
-                                        paddingTop: '14px',
-                                        borderTop: `1px solid ${theme.border}`
-                                    }}>
-                                        <div style={{ backgroundColor: subtleCard, borderRadius: '14px', padding: '10px 12px' }}>
-                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: theme.textMuted }}>
-                                                <IconCheck size={13} />
-                                                <span>Ketersediaan Stok</span>
-                                            </span>
-                                            <div style={{ fontSize: '12.5px', fontWeight: '700', color: Number(product.stock ?? 1) > 0 ? theme.accentGreen : '#ef4444', marginTop: '3px' }}>
-                                                {Number(product.stock ?? 1) > 0 ? `Tersedia (${product.stock || 1} unit)` : 'Stok habis'}
-                                            </div>
-                                        </div>
-
-                                        <div style={{ backgroundColor: subtleCard, borderRadius: '14px', padding: '10px 12px' }}>
-                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: theme.textMuted }}>
-                                                <IconMapPin size={13} />
-                                                <span>Area Kampus</span>
-                                            </span>
-                                            <div style={{ fontSize: '12px', fontWeight: '700', color: theme.textMain, marginTop: '3px' }}>
-                                                {product.location || 'Kampus 1 UNJAYA'}
-                                            </div>
-                                        </div>
-
-                                        <div style={{ backgroundColor: subtleCard, borderRadius: '14px', padding: '10px 12px' }}>
-                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: theme.textMuted }}>
-                                                <IconPackage size={13} />
-                                                <span>Estimasi Berat</span>
-                                            </span>
-                                            <div style={{ fontSize: '12px', fontWeight: '700', color: theme.textMain, marginTop: '3px' }}>
-                                                {product.weight || '500g'}
-                                            </div>
-                                        </div>
-
                                     </div>
                                 </>
                             ) : (
@@ -588,7 +574,7 @@ export default function ProductDetailView({
                             flexDirection: 'column',
                             gap: '15px'
                         }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '13px' }}>
+                            <SellerWrap {...sellerWrapProps}>
                                 <div style={{
                                     width: '46px',
                                     height: '46px',
@@ -605,7 +591,7 @@ export default function ProductDetailView({
                                     {(isOwner ? currentUser?.avatarUrl : product.sellerAvatar) ? <img src={isOwner ? currentUser.avatarUrl : product.sellerAvatar} alt={sellerName} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /> : (sellerInitials || 'MU')}
                                 </div>
                                 <div>
-                                    <div style={{ fontWeight: '700', fontSize: '14.5px', color: theme.textMain }}>
+                                    <div className="mk-seller-name" style={{ fontWeight: '700', fontSize: '14.5px', color: theme.textMain }}>
                                         {currentUser ? sellerName : 'Mahasiswa UNJAYA'}
                                     </div>
                                     <div style={{ fontSize: '12px', color: theme.textMuted, marginTop: '2px' }}>
@@ -615,49 +601,48 @@ export default function ProductDetailView({
                                         Mahasiswa UNJAYA
                                     </div>
                                 </div>
-                            </div>
+                                {canOpenProfile && <span className="mk-seller-go">Lihat profil →</span>}
+                            </SellerWrap>
 
                             {isOwner ? (
-                                <button
-                                    type="button"
-                                    onClick={async () => {
-                                        const ok = await showConfirm({
-                                            badge: 'Kelola Iklan',
-                                            title: 'Tandai Terjual & Hapus Iklan?',
-                                            message: `Iklan "${product.title}" akan dihapus dari katalog publik LanjutPakai.`,
-                                            confirmText: 'Ya, Hapus Iklan',
-                                            cancelText: 'Batal',
-                                            danger: true
-                                        });
-                                        if (ok) {
-                                            onDeleteProduct?.(product);
-                                            showToast({
-                                                type: 'success',
-                                                title: 'Iklan Berhasil Dihapus',
-                                                message: `"${product.title}" telah ditandai selesai dan dihapus dari katalog.`
-                                            });
-                                            onBack();
-                                        }
-                                    }}
-                                    className="km-btn"
-                                    style={{
-                                        width: '100%',
-                                        padding: '13px 20px',
-                                        fontSize: '14px',
-                                        backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                                        color: '#ef4444',
-                                        border: '1px solid rgba(239, 68, 68, 0.28)'
-                                    }}
-                                >
-                                    Tandai Terjual / Hapus Iklan
-                                </button>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                    <div style={{ fontSize: '13px', color: theme.textMuted, lineHeight: 1.55 }}>
+                                        Ini barang milikmu. Tandai terjual atau hapus barang lewat menu <b>Jualanku</b>.
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => onManage?.()}
+                                        className="km-btn km-btn-primary"
+                                        style={{ width: '100%', padding: '13px 20px', fontSize: '14px' }}
+                                    >
+                                        <IconPackage size={18} />
+                                        <span>Kelola di Jualanku</span>
+                                    </button>
+                                </div>
+                            ) : isSold ? (
+                                <div style={{ fontSize: '13px', color: theme.textMuted, lineHeight: 1.55 }}>
+                                    Barang ini sudah laku, jadi tidak bisa dihubungi lagi. Lihat barang lain dari penjual lewat profilnya.
+                                </div>
                             ) : currentUser ? (
-                                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                                <div style={{ display: 'flex', gap: '10px', flexDirection: 'column' }}>
+                                    {canChatInApp && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onChatSeller(product)}
+                                            className="km-btn km-btn-primary"
+                                            style={{ width: '100%', padding: '13px 20px', fontSize: '14px' }}
+                                        >
+                                            <IconMessageCircle size={18} />
+                                            <span>Chat Penjual di Aplikasi</span>
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={handleBuyOrChat}
-                                        className="km-btn km-btn-primary"
-                                        style={{ width: '100%', padding: '13px 20px', fontSize: '14px' }}
+                                        className={canChatInApp ? 'km-btn' : 'km-btn km-btn-primary'}
+                                        style={canChatInApp
+                                            ? { width: '100%', padding: '12px 20px', fontSize: '13.5px', border: `1px solid ${theme.border}`, color: theme.textMain, backgroundColor: softSurface }
+                                            : { width: '100%', padding: '13px 20px', fontSize: '14px' }}
                                     >
                                         <IconWhatsApp size={18} />
                                         <span>Chat Penjual via WhatsApp</span>

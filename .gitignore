@@ -194,3 +194,5 @@ build/
 .env
 .env.*
 !.env.example
+# Kunci token login yang dibuat otomatis
+backend/data/.jwt_secret

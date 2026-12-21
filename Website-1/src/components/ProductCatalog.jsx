@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import ProductCard from './ProductCard';
+import Pagination, { usePagedList } from './Pagination';
 import { IconSearch } from './Icons';
 
 export default function ProductCatalog({
@@ -9,30 +9,17 @@ export default function ProductCatalog({
     theme,
     currentUser,
     wishlistIds = [],
-    onToggleWishlist
+    onToggleWishlist,
+    onOpenSeller
 }) {
-    const PER_PAGE = 12;
+    const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches;
+    const perPage = isMobile ? 8 : 12;
     const listKey = products.map((p) => p.id || p._id).join();
-    const [pager, setPager] = useState({ key: listKey, page: 1 });
-    const totalPages = Math.max(1, Math.ceil(products.length / PER_PAGE));
-    const page = pager.key === listKey ? Math.min(pager.page, totalPages) : 1;
+    const { page, totalPages, pageItems, setPage } = usePagedList(products, perPage, listKey);
     const goTo = (next) => {
-        setPager({ key: listKey, page: next });
+        setPage(next);
         document.querySelector('.lp-catalog')?.scrollIntoView({ behavior: 'smooth' });
     };
-
-    const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches;
-    const [more, setMore] = useState({ key: listKey, count: PER_PAGE });
-    const sentinelRef = useRef(null);
-    const visibleCount = more.key === listKey ? more.count : PER_PAGE;
-    useEffect(() => {
-        if (!isMobile || !sentinelRef.current) return undefined;
-        const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) setMore((m) => ({ key: listKey, count: (m.key === listKey ? m.count : PER_PAGE) + PER_PAGE }));
-        }, { rootMargin: '500px' });
-        observer.observe(sentinelRef.current);
-        return () => observer.disconnect();
-    }, [isMobile, listKey, visibleCount]);
 
     return (
         <div className="km-section-pad lp-catalog" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 32px 48px' }}>
@@ -73,7 +60,7 @@ export default function ProductCatalog({
                 </div>
             ) : (
                 <div className="lp-grid">
-                    {(isMobile ? products.slice(0, visibleCount) : products.slice((page - 1) * PER_PAGE, page * PER_PAGE)).map((item) => {
+                    {pageItems.map((item) => {
                         const pid = String(item.id || item._id);
                         return (
                             <ProductCard
@@ -83,19 +70,13 @@ export default function ProductCatalog({
                                 currentUser={currentUser}
                                 isWishlisted={wishlistIds.includes(pid)}
                                 onToggleWishlist={onToggleWishlist}
+                                onOpenSeller={onOpenSeller}
                             />
                         );
                     })}
                 </div>
             )}
-            {isMobile && visibleCount < products.length && <div ref={sentinelRef} style={{ height: '1px' }} />}
-            {!isMobile && totalPages > 1 && (
-                <nav className="lp-pager" aria-label="Halaman katalog">
-                    <button type="button" disabled={page === 1} onClick={() => goTo(page - 1)}>Sebelumnya</button>
-                    <span>Halaman {page} dari {totalPages}</span>
-                    <button type="button" disabled={page === totalPages} onClick={() => goTo(page + 1)}>Berikutnya</button>
-                </nav>
-            )}
+            <Pagination page={page} totalPages={totalPages} onChange={goTo} label="Halaman katalog" />
         </div>
     );
 }
