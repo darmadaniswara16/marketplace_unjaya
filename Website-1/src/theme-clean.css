@@ -1,0 +1,93 @@
+/* Tema bersih: emerald + biru + putih, dengan ukuran yang lebih ringkas. Dimuat paling akhir. */
+:root{--em:#047857;--em-dark:#065f46;--blue:#1e40af;--line:#e5eaf2;--soft:#f6f8fc}
+html,body,#root{background:#fff!important}
+#root > *:not(.lp-splash),#root > * > div:has(> .km-section-pad){background-color:#fff!important;background-image:none!important}
+
+.km-hero-banner{background-image:linear-gradient(90deg,#06281c80 0%,#0478573d 45%,#1e40af1f 100%),url('/Gedung unjaya.jpeg')!important}
+.lp-card,.lp-pdp-head,.lp-pdp-head~div,.km-profile-info-card,.km-sort-menu,.lp-dialog,.km-tokped-hub{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 10px #0f172a0d!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lp-card:hover{border-color:var(--em)!important;box-shadow:0 8px 20px #1e40af1f!important}
+.lp-pdp-head{border-left:4px solid var(--blue)!important}
+.lp-card-body strong{color:var(--em)}
+.lp-card-img{background:var(--soft)}
+.km-auth-main,.lp-forgot{background:#fff!important}
+.km-auth-main .km-btn-primary,.lp-forgot form>button[type=submit]{background:var(--em)!important}
+
+/* ---------- Ukuran desktop lebih ringkas ---------- */
+@media (min-width:1024px){
+  .km-hero-banner{padding:26px 24px 28px!important}
+  .km-hero-grid,.km-section-pad,.km-footer-inner{max-width:1180px!important;margin-inline:auto!important}
+  .km-hero-banner h1.font-display{font-size:28px!important;line-height:1.2!important;margin-block:8px!important}
+  .km-hero-banner div:has(+ h1.font-display){font-size:13px!important;padding:5px 13px!important}
+  .km-hero-cta{gap:10px;margin-top:14px!important}
+  .km-hero-cta .km-hero-pill{height:50px;border-radius:13px;padding:0 15px;gap:9px;font-size:13px}
+  .km-hero-pill-sell > svg,.km-hero-pill-shop > svg{width:30px;height:30px;padding:7px;border-radius:9px}
+  .km-cta-text small{font-size:10.5px}
+  .km-section-pad{padding-top:16px!important}
+  .km-tokped-menu-item{padding-block:6px!important;gap:4px}
+  .km-tokped-menu-label{font-size:11px!important}
+  .lp-grid{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px}
+  .lp-card-body h4{font-size:12.5px}
+  .lp-card-body strong{font-size:14.5px}
+}
+
+/* ---------- Masuk / daftar di desktop: pas satu layar tanpa scroll ---------- */
+@media (min-width:768px){
+  .km-auth-main h3{font-size:21px!important}
+  .km-auth-main .km-input{min-height:42px}
+  .km-auth-main .km-btn-primary{min-height:44px}
+}
+@media (min-width:768px) and (max-height:760px){
+  .km-auth-main{padding:16px 28px!important}
+  .km-auth-main div:has(> h3){margin-bottom:8px!important}
+  .km-auth-main div:has(> h3) p{display:none}
+  .km-auth-main div:has(> h3) h3{margin:0!important;font-size:19px!important}
+  .km-auth-main div:has(> button + button):not(form div){margin-bottom:10px!important}
+  .km-auth-main form{gap:8px!important}
+  .km-auth-main form label{margin-bottom:3px!important}
+  .km-auth-main form input:not([type=checkbox]),.km-auth-main form select{padding-block:7px!important;min-height:36px!important}
+  .km-auth-main .km-btn{min-height:38px!important;padding-block:7px!important;margin-top:0!important}
+  .km-auth-main [role=status]{padding-block:5px!important}
+  .km-auth-main form ~ *,.km-auth-main div:has(+ form){margin-bottom:8px!important}
+  .km-auth-aside{padding-block:18px!important}
+}
+
+/* Latar polos tanpa rona krem */
+body,.km-section-pad,#root div:has(> .km-section-pad),#root div:has(> main){background-image:none!important}
+body::before,body::after{display:none!important}
+.km-auth-main input{min-width:0}
+
+/* kartu profil tidak boleh terjepit di layar HP */
+*:has(+ .lp-edit-btn){flex-shrink:0!important;min-height:max-content}
+
+/* header HP tetap satu baris walau namanya panjang */
+@media (max-width:480px){
+  .km-navbar-inner{flex-wrap:wrap!important;column-gap:6px!important;padding-inline:10px!important}
+  .km-navbar-inner .km-nav-brand{gap:6px!important;min-width:0;flex:0 1 auto!important}
+  .km-navbar-inner .km-nav-logo-img{width:32px!important;height:32px!important}
+  .km-navbar-inner .km-nav-brand-title{font-size:15px!important}
+  .km-navbar-inner .km-nav-brand-badge{font-size:7.5px!important;letter-spacing:.04em!important}
+  .km-navbar-inner .km-user-pill-btn{gap:5px!important;padding-right:8px!important}
+  .km-navbar-inner .km-user-pill-name{max-width:56px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* ---------- Tanpa scrollbar (halaman tetap bisa digulir) ---------- */
+*{scrollbar-width:none!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+
+/* ---------- Header: gradasi emerald ke biru, garis emas tipis ---------- */
+*:has(> .km-navbar-inner){background:linear-gradient(105deg,#0d3b29 0%,#11604a 40%,#14707a 66%,#1e4fa3 100%)!important;box-shadow:inset 0 -2px 0 #e3bc55b3,0 6px 18px #0b2a5226!important}
+
+/* ---------- Foto gedung lebih jernih di halaman masuk & footer ---------- */
+.km-auth-aside{background-image:linear-gradient(165deg,#083e2db8 0%,#0f5c4a66 48%,#123a7aa6 100%),url('/Gedung unjaya.jpeg')!important;text-shadow:0 1px 4px #000000a6}
+/* ---------- Footer: desain asli, warna lebih tipis supaya gedung terlihat, ikon lebih terang ---------- */
+.km-footer-building::before{opacity:.42!important}
+.km-footer-building{text-shadow:0 1px 4px #000000b3}
+.km-footer-building .km-footer-link svg,.km-footer-building span:has(> svg){color:#ffd95e!important;stroke-width:2.6;filter:drop-shadow(0 1px 2px #000c)}
+.km-footer-building .km-footer-link svg{width:17px;height:17px}
+
+/* ---------- Tombol Jelajahi Katalog ---------- */
+.km-hero-banner .km-hero-pill-catalog{background:#fff!important;color:#065f46!important;border:2px solid #10b981!important;box-shadow:0 8px 20px #04261c59!important;font-weight:800;text-shadow:none}
+.km-hero-banner .km-hero-pill-catalog:hover{background:#ecfdf5!important}
+
+.km-footer-building .km-warm-pill-card div{color:#fff!important}
+.lp-emo:has(svg circle[fill="#1e40af"]) svg{width:48px;height:48px;margin:-5px}

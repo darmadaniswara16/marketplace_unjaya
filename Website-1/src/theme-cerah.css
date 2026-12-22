@@ -1,0 +1,130 @@
+/* Tema cerah: header mesh gradient, foto gedung terang, footer ringan, splash ilustrasi.
+   Dimuat paling akhir. Angka terakhir pada rgba() = ketebalan warna (0 bening, 1 pekat). */
+
+/* ---------- Header: satu warna hijau emerald ---------- */
+*:has(> .km-navbar-inner){background:#065f46!important;box-shadow:0 4px 14px #022c2233!important}
+*:has(> .km-navbar-inner) button:has(> .km-nav-btn-label):not([data-lp=chat]){background:#ffffff24!important;border:1px solid #ffffff8c!important;color:#fff!important}
+
+/* ---------- Banner: foto gedung cerah, lapisan warna tipis ---------- */
+.km-hero-banner{
+  background-image:
+    linear-gradient(90deg,rgba(4,70,52,.34) 0%,rgba(5,110,90,.12) 45%,transparent 70%),
+    url('/gedung-unjaya-hd.jpg')!important;
+}
+.km-hero-banner h1,.km-hero-banner p{text-shadow:0 1px 3px #000c,0 0 14px #0007}
+
+/* ---------- Halaman masuk ---------- */
+.km-auth-aside{
+  background-image:
+    linear-gradient(180deg,rgba(4,70,52,.62) 0%,rgba(6,95,80,.24) 45%,rgba(30,64,175,.48) 100%),
+    url('/gedung-unjaya-hd.jpg')!important;
+  text-shadow:0 1px 3px #000c,0 0 10px #0008;
+}
+
+/* ---------- Footer: warna tipis, gedung terlihat jelas ---------- */
+.km-footer-building{
+  background-image:
+    linear-gradient(180deg,#fff 0%,rgba(255,255,255,0) 7%),
+    linear-gradient(180deg,rgba(4,95,70,.22) 0%,rgba(4,95,70,.32) 55%,rgba(3,70,52,.46) 100%),
+    url('/gedung-unjaya-hd.jpg')!important;
+  text-shadow:0 1px 2px #000,0 0 6px #000c,0 0 16px #0009;
+}
+.km-footer-building::before{display:none}
+
+/* ---------- Splash pembuka ---------- */
+.lp-splash{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#cfeafe;transition:opacity .7s ease,visibility .7s}
+.lp-splash.is-leaving{opacity:0;visibility:hidden}
+.lp-splash-backdrop{position:absolute;inset:-40px;background:url('/splash-hp-latar.jpg') center/cover;filter:blur(28px)}
+.lp-splash.is-desktop .lp-splash-backdrop{background-image:url('/splash-desktop-latar.jpg')}
+/* Gambar selalu utuh: rasionya mengikuti layar (regang maks. 25%); layar yang jauh berbeda diberi latar buram. */
+.lp-splash-stage{--r:calc(874 / 1800);position:absolute;left:50%;top:50%;width:min(100vw,calc(100dvh * var(--r) * 1.25));height:min(100dvh,calc(100vw / var(--r) * 1.25));transform:translate(-50%,-50%);overflow:hidden}
+.lp-splash.is-desktop .lp-splash-stage{--r:calc(1672 / 941)}
+.lp-splash-stage > *{position:absolute;pointer-events:none}
+.lp-splash-canvas{inset:0;animation:lpArtFade .8s ease both}
+.lp-splash-canvas img{position:absolute;display:block;max-width:none}
+.lp-splash-canvas .lp-splash-art{left:0;top:0;width:100%;height:100%}
+.lp-splash:not(.is-ready) .lp-splash-stage{visibility:hidden}
+.lp-splash:not(.is-ready) .lp-splash-stage *{animation-play-state:paused!important}
+/* logo lalu nama muncul di atas langit yang bersih */
+.lp-splash.is-hp .lp-splash-logo-layer{left:19.108%;top:10.444%;width:61.442%;height:26.222%}
+.lp-splash.is-hp .lp-splash-name-layer{left:.458%;top:31.222%;width:99.542%;height:16.222%}
+.lp-splash.is-desktop .lp-splash-logo-layer{left:37.081%;top:0;width:24.94%;height:37.194%}
+.lp-splash.is-desktop .lp-splash-name-layer{left:29.605%;top:25.292%;width:41.029%;height:25.399%}
+.lp-splash-logo-layer{animation:lpLogoIn 1s .5s cubic-bezier(.3,1.3,.5,1) both}
+.lp-splash-name-layer{animation:lpNameIn 1s 1.35s cubic-bezier(.5,0,.3,1) both}
+
+.lp-splash-leaf{width:4.5%;aspect-ratio:2/1;border-radius:100% 0 100% 0;background:linear-gradient(135deg,#a3d65c,#2f8f46);top:-4%;opacity:0;animation:lpLeaf 4.6s linear infinite}
+.lp-splash-leaf.l1{left:14%;animation-delay:.2s}
+.lp-splash-leaf.l2{left:34%;animation-delay:1.6s;width:3%}
+.lp-splash-leaf.l3{left:66%;animation-delay:.8s;width:3.5%}
+.lp-splash-leaf.l4{left:82%;animation-delay:2.3s}
+.lp-splash-leaf.l5{left:52%;animation-delay:3s;width:2.6%}
+.lp-splash-star{width:5%;aspect-ratio:1;background:#ffc52e;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:lpStar 1.6s ease-in-out infinite}
+.lp-splash-star.s1{left:25%;top:16%;animation-delay:1.4s}
+.lp-splash-star.s2{left:74%;top:29%;animation-delay:2s;width:3.5%}
+.lp-splash-star.s3{left:12%;top:40%;animation-delay:2.5s;width:3%}
+.lp-splash-star.s4{left:47%;top:72%;animation-delay:1.8s;width:4%}
+
+.lp-splash-dots{left:0;right:0;bottom:2.6%;display:flex;justify-content:center;gap:8px}
+.lp-splash-dots span{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;animation:lpDot 1.1s ease-in-out infinite}
+.lp-splash-dots span:nth-child(2){animation-delay:.15s;background:#ffd95e}
+.lp-splash-dots span:nth-child(3){animation-delay:.3s}
+
+@keyframes lpArtFade{from{opacity:0}to{opacity:1}}
+@keyframes lpLogoIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes lpNameIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes lpLeaf{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.95}85%{opacity:.9}100%{opacity:0;transform:translate(-160%,42dvh) rotate(420deg)}}
+@keyframes lpStar{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+@keyframes lpDot{0%,80%,100%{transform:translateY(0);opacity:.65}40%{transform:translateY(-8px);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .lp-splash-canvas,.lp-splash-logo-layer,.lp-splash-name-layer,.lp-splash-dots span{animation:none}
+  .lp-splash-leaf,.lp-splash-star{display:none}
+}
+
+/* kotak kuning di judul banner tetap bersih */
+.km-hero-banner h1 *{text-shadow:none}
+
+/* ---------- Keranjang & Jualanku: lebih panjang di desktop ---------- */
+@media (min-width:1024px){
+  .km-section-pad:has(.lp-fpage),.km-section-pad:has(.lp-fpage) ~ .km-section-pad{width:100%;max-width:1600px!important;box-sizing:border-box;margin-inline:auto!important}
+  .lp-fpage .lp-fcard{min-height:128px;padding:28px 36px!important}
+}
+
+/* ---------- Profil penjual ---------- */
+.sp-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.sp-card{background:#fff;border:1px solid #dbe8e3;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px #064e3b17;color:#10231d;min-width:0}
+.sp-cover{height:128px;background:linear-gradient(135deg,#064e3b 0%,#047857 50%,#34d399 100%)}
+.sp-avatar{position:relative;width:104px;height:104px;margin:-56px auto 0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f3d47a;color:#064e3b;font-size:32px;font-weight:800;border:5px solid #fff;box-shadow:0 8px 20px #064e3b33}
+.sp-avatar img{width:100%;height:100%;object-fit:cover}
+.sp-body{padding:12px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.sp-body h1{margin:0;font-size:22px;line-height:1.25;overflow-wrap:anywhere;color:#10231d}
+.sp-card .mk-presence{background:#eef4f2;color:#35584b}
+.sp-card .mk-presence.is-online{background:#dcfce7;color:#067a50}
+.sp-stats{display:grid;grid-template-columns:1fr 1fr;width:100%;background:#065f46;border-radius:16px;color:#fff;padding:12px 0}
+.sp-stats > div + div{border-left:1px solid #ffffff40}
+.sp-stats b{display:block;font-size:24px;line-height:1.15;color:#ffe08a}
+.sp-stats span{font-size:12px}
+.sp-info{width:100%;margin:0;text-align:left}
+.sp-info > div{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px solid #e6eeeb;font-size:13px}
+.sp-info > div:last-child{border-bottom:0}
+.sp-info dt{color:#5b6f68;flex:none}
+.sp-info dd{margin:0;font-weight:700;text-align:right;min-width:0;overflow-wrap:anywhere}
+.sp-actions{display:flex;flex-direction:column;gap:8px;width:100%}
+.sp-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;border:1.5px solid #065f46;background:#fff;color:#065f46;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.sp-btn.is-primary{background:#065f46;color:#fff}
+.sp-btn:hover{filter:brightness(1.08)}
+.sp-main{min-width:0;background:#fff;border:1px solid #dbe8e3;border-radius:24px;padding:18px}
+.sp-main .mk-tabs{margin-top:0}
+.sp-main .lp-grid{grid-template-columns:repeat(auto-fill,minmax(min(170px,calc(50% - 7px)),1fr))}
+/* tablet: info di samping tombol; desktop: kartu profil di kiri, barang di kanan */
+@media (min-width:600px) and (max-width:899px){
+  .sp-body{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .sp-body h1,.sp-body .mk-presence{grid-column:1/-1;justify-self:center}
+}
+@media (min-width:900px){
+  .sp-layout{grid-template-columns:320px minmax(0,1fr)}
+}
+@media (min-width:900px) and (min-height:760px){
+  .sp-card{position:sticky;top:88px}
+}
+@media (max-width:420px){.sp-main{padding:12px}}

@@ -34,7 +34,7 @@ export default function ProductCatalog({
                 }}>
                     <div style={{
                         width: '48px', height: '48px', borderRadius: '50%',
-                        backgroundColor: 'rgba(90, 158, 124, 0.12)',
+                        backgroundColor: 'rgba(76, 172, 141, 0.12)',
                         color: theme.accentGreen,
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         marginBottom: '12px'

@@ -36,12 +36,12 @@ const authArt = ({ title = '', badge = '', type }) => {
     if (/keranjang/i.test(title) && !/hapus/i.test(title)) return <IconShoppingCart size={24} />;
     if (type === 'success' && /masuk|daftar|selamat datang|akun/i.test(title)) return (
         <svg width="84" height="84" viewBox="0 0 84 84" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="42" cy="42" r="32" fill="#1f5c41" />
+            <circle cx="42" cy="42" r="32" fill="#13684d" />
             <path d="M20 37 42 27l22 10-22 10z" fill="#e3bc55" />
             <path d="M30 43v11c7 6 17 6 24 0V43l-12 6z" fill="#f6e3ab" />
             <path d="M64 37v14" stroke="#e3bc55" strokeWidth="3" />
             <path d="M11 15v9M7 19h9M71 61v9M67 65h9" stroke="#e3bc55" strokeWidth="3" />
-            <circle cx="70" cy="14" r="4" fill="#5a9e7c" /><circle cx="13" cy="66" r="3" fill="#c96f5a" />
+            <circle cx="70" cy="14" r="4" fill="#4cac8d" /><circle cx="13" cy="66" r="3" fill="#c96f5a" />
         </svg>
     );
     const t = `${title} ${badge}`.toLowerCase();
@@ -50,8 +50,20 @@ const authArt = ({ title = '', badge = '', type }) => {
             <circle cx="42" cy="42" r="32" fill={bg} />{body}
         </svg>
     );
+    // Data profil berhasil diperbarui: kartu identitas dengan lencana centang
+    if (/profil diperbarui/.test(t)) return art('#1e40af', <>
+        <rect x="19" y="27" width="44" height="31" rx="6" fill="#fff" />
+        <circle cx="31" cy="39" r="5.5" fill="#047857" />
+        <path d="M22.5 53q8.500-11 17 0z" fill="#047857" />
+        <path d="M45 37h12M45 44h9" stroke="#93c5fd" strokeWidth="3.4" />
+        <g style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'lpPopI 1.6s cubic-bezier(.3,1.6,.5,1) infinite' }}>
+            <circle cx="61" cy="58" r="12" fill="#e3bc55" stroke="#fff" strokeWidth="3" />
+            <path d="m55.500 58.500 4 4 7-8" stroke="#0e382b" strokeWidth="3.4" />
+        </g>
+        <path d="M13 17v8M9 21h8M70 18v8M66 22h8" stroke="#e3bc55" strokeWidth="3" />
+    </>);
     // Pesan / pertanyaan terkirim: pesawat kertas meluncur
-    if (/terkirim/.test(t) && !/belum|gagal/.test(t)) return art('#1f5c41', <>
+    if (/terkirim/.test(t) && !/belum|gagal/.test(t)) return art('#13684d', <>
         <g style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'lpFly 1.8s ease-in-out infinite' }}>
             <path d="M22 41 63 23 51 61 41 48z" fill="#f6e3ab" />
             <path d="M41 48 63 23 33 44z" fill="#e3bc55" />
@@ -59,21 +71,21 @@ const authArt = ({ title = '', badge = '', type }) => {
         </g>
         <path d="M12 50h9M9 58h13" stroke="#e3bc55" strokeWidth="3" />
         <path d="M66 12v8M62 16h8" stroke="#f6e3ab" strokeWidth="3" />
-        <circle cx="14" cy="24" r="3" fill="#5a9e7c" />
+        <circle cx="14" cy="24" r="3" fill="#4cac8d" />
     </>);
     // Barang tersedia lagi: kotak barang dengan lencana centang emas
-    if (/tersedia lagi|tampilkan lagi/.test(t)) return art('#1f5c41', <>
+    if (/tersedia lagi|tampilkan lagi/.test(t)) return art('#13684d', <>
         <path d="M22 34 40 26 58 34V54L40 62 22 54z" fill="#f6e3ab" />
-        <path d="M22 34 40 42 58 34M40 42v20" stroke="#1f5c41" strokeWidth="2.6" />
+        <path d="M22 34 40 42 58 34M40 42v20" stroke="#13684d" strokeWidth="2.6" />
         <path d="M31 30 49 38" stroke="#c9a24a" strokeWidth="2.6" />
         <g style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'lpPopI 1.6s cubic-bezier(.3,1.6,.5,1) infinite' }}>
             <circle cx="60" cy="26" r="11" fill="#e3bc55" stroke="#fff" strokeWidth="3" />
-            <path d="m54.5 26.5 4 4 7-8" stroke="#14321f" strokeWidth="3.2" />
+            <path d="m54.5 26.5 4 4 7-8" stroke="#0e382b" strokeWidth="3.2" />
         </g>
         <path d="M11 50v8M7 54h8" stroke="#e3bc55" strokeWidth="3" />
-        <circle cx="70" cy="62" r="3" fill="#5a9e7c" />
+        <circle cx="70" cy="62" r="3" fill="#4cac8d" />
     </>);
-    if (/terjual/.test(t)) return art('#1f5c41', <><path d="M26 30h20l14 14-16 16-18-18z" fill="#f6e3ab" /><circle cx="34" cy="38" r="3" fill="#1f5c41" /><path d="M42 50l5 5 11-12" stroke="#1f5c41" strokeWidth="4" strokeDasharray="30" style={{ animation: 'lpDraw 1.6s ease infinite' }} /><path d="M11 17v8M7 21h8M72 62v8M68 66h8" stroke="#e3bc55" strokeWidth="3" /></>);
+    if (/terjual/.test(t)) return art('#13684d', <><path d="M26 30h20l14 14-16 16-18-18z" fill="#f6e3ab" /><circle cx="34" cy="38" r="3" fill="#13684d" /><path d="M42 50l5 5 11-12" stroke="#13684d" strokeWidth="4" strokeDasharray="30" style={{ animation: 'lpDraw 1.6s ease infinite' }} /><path d="M11 17v8M7 21h8M72 62v8M68 66h8" stroke="#e3bc55" strokeWidth="3" /></>);
     if (/hapus/.test(t)) return art('#b4453c', <><g style={{ transformOrigin: '52px 29px', animation: 'lpLid 1.8s ease-in-out infinite' }}><path d="M27 29h30M37 29v-4h10v4" stroke="#fff" strokeWidth="4" /></g><path d="M30 34h24l-2 24H32z" fill="#fff" /><path d="M38 40v12M46 40v12" stroke="#b4453c" strokeWidth="3" /></>);
     if (/keluar|tayang|barang|foto/.test(t)) return null;
     const key = /sandi|password/.test(t) ? 'lock' : /email|kode/.test(t) ? 'mail' : /masuk|daftar|npm|login|civitas/.test(t) ? 'cap' : null;
@@ -179,17 +191,17 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
         }
         if (type === 'success') {
             return {
-                accentBg: isDarkMode ? 'rgba(47, 125, 91, 0.16)' : '#ecfdf5',
-                accentBorder: isDarkMode ? 'rgba(90, 158, 124, 0.36)' : '#a7f3d0',
-                iconColor: isDarkMode ? '#86b89d' : '#256b4c',
-                gradient: 'linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%)',
-                shadow: 'rgba(47, 125, 91, 0.28)',
+                accentBg: isDarkMode ? 'rgba(31, 141, 106, 0.16)' : '#ecfdf8',
+                accentBorder: isDarkMode ? 'rgba(76, 172, 141, 0.36)' : '#9ffbde',
+                iconColor: isDarkMode ? '#7cc2ac' : '#17795a',
+                gradient: 'linear-gradient(135deg, #1f8d6a 0%, #17795a 100%)',
+                shadow: 'rgba(31, 141, 106, 0.28)',
                 Icon: IconSparkles
             };
         }
         if (type === 'warning') {
             return {
-                accentBg: isDarkMode ? 'rgba(245, 158, 11, 0.16)' : '#fffbeb',
+                accentBg: isDarkMode ? 'rgba(245, 158, 11, 0.16)' : '#f0f4fa',
                 accentBorder: isDarkMode ? 'rgba(251, 191, 36, 0.36)' : '#fde68a',
                 iconColor: isDarkMode ? '#fcd34d' : '#d97706',
                 gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
@@ -198,15 +210,15 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
             };
         }
         return {
-            accentBg: isDarkMode ? 'rgba(47, 125, 91, 0.15)' : '#f0fdf4',
-            accentBorder: isDarkMode ? 'rgba(110, 231, 183, 0.30)' : '#bbf7d0',
-            iconColor: isDarkMode ? '#86b89d' : '#047857',
-            gradient: 'linear-gradient(135deg, #2f7d5b 0%, #047857 100%)',
-            shadow: 'rgba(47, 125, 91, 0.26)',
+            accentBg: isDarkMode ? 'rgba(31, 141, 106, 0.15)' : '#f0fdf9',
+            accentBorder: isDarkMode ? 'rgba(93, 248, 199, 0.30)' : '#b6fce6',
+            iconColor: isDarkMode ? '#7cc2ac' : '#057753',
+            gradient: 'linear-gradient(135deg, #1f8d6a 0%, #057753 100%)',
+            shadow: 'rgba(31, 141, 106, 0.26)',
             Icon: IconInfo
         };
     };
-    const textMain = isDarkMode ? '#f8fafc' : '#0f172a';
+    const textMain = isDarkMode ? '#f8fafc' : '#0f182a';
     const textSoft = isDarkMode ? '#cbd5e1' : '#475569';
 
     return (
@@ -239,14 +251,14 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                                 className="km-pop-animate"
                                 style={{
                                     pointerEvents: 'auto',
-                                    backgroundColor: isDarkMode ? 'rgba(13, 31, 23, 0.96)' : 'rgba(255, 255, 255, 0.98)',
+                                    backgroundColor: isDarkMode ? 'rgba(9, 35, 27, 0.96)' : 'rgba(255, 255, 255, 0.98)',
                                     backdropFilter: 'blur(16px)',
                                     border: `1px solid ${meta.accentBorder}`,
                                     borderRadius: '18px',
                                     padding: '14px 16px',
                                     boxShadow: isDarkMode
                                         ? '0 18px 40px rgba(0, 0, 0, 0.48)'
-                                        : '0 18px 38px rgba(15, 23, 42, 0.14)',
+                                        : '0 18px 38px rgba(15, 24, 42, 0.14)',
                                     display: 'flex',
                                     alignItems: 'flex-start',
                                     gap: '12px'
@@ -332,7 +344,7 @@ export function FeedbackProvider({ children, isDarkMode = false }) {
                                         height: '26px',
                                         borderRadius: '50%',
                                         border: 'none',
-                                        backgroundColor: isDarkMode ? 'rgba(255,255,255,0.06)' : '#f1f5f9',
+                                        backgroundColor: isDarkMode ? 'rgba(255, 255, 255,0.06)' : '#f1f5f9',
                                         color: textSoft,
                                         display: 'flex',
                                         alignItems: 'center',

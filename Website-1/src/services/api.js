@@ -1,4 +1,5 @@
-const API_URL = 'http://localhost:5000/api'
+import { API_BASE } from './http';
+const API_URL = `${API_BASE}/api`
 
 // 1. Ambil semua produk dari database
 export const fetchProducts = async () => {

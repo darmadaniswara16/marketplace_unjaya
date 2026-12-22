@@ -58,7 +58,7 @@ export default function ProductDetailView({
     const reviews = productQuestions.length > 0 ? productQuestions : localReviews;
     const [copiedToast, setCopiedToast] = useState(false);
 
-    const isDark = theme.bg === '#0b1913' || theme.bg === '#08140f';
+    const isDark = theme.bg === '#081c16' || theme.bg === '#061611';
 
     const isOwner = isOwnerOf(product, currentUser);
     const isSold = product.status === 'sold';
@@ -140,12 +140,12 @@ export default function ProductDetailView({
         .map((s) => s[0]?.toUpperCase())
         .join('');
 
-    const softSurface = isDark ? 'rgba(18, 38, 29, 0.88)' : '#ffffff';
-    const subtleCard = isDark ? 'rgba(12, 29, 22, 0.78)' : '#f8faf8';
-    const mintTint = isDark ? 'rgba(47, 125, 91, 0.16)' : '#ecfdf5';
+    const softSurface = isDark ? 'rgba(14, 42, 33, 0.88)' : '#ffffff';
+    const subtleCard = isDark ? 'rgba(9, 32, 25, 0.78)' : '#f8faf8';
+    const mintTint = isDark ? 'rgba(31, 141, 106, 0.16)' : '#ecfdf8';
     const subtleShadow = isDark
         ? '0 18px 40px rgba(0, 0, 0, 0.28)'
-        : '0 14px 36px rgba(15, 23, 42, 0.06)';
+        : '0 14px 36px rgba(15, 24, 42, 0.06)';
 
     const descriptionLines = (product.description || 'Barang preloved terawat milik mahasiswa UNJAYA. Siap janjian di area kampus atau sekitar kos.')
         .split('\n')
@@ -179,10 +179,10 @@ export default function ProductDetailView({
                             onClick={onBack}
                             className="km-back-btn"
                             style={{
-                                backgroundColor: isDark ? '#1c3b2d' : '#ffffff',
+                                backgroundColor: isDark ? '#164133' : '#ffffff',
                                 color: theme.textMain,
-                                border: `1.5px solid ${isDark ? '#5a9e7c' : '#cbd5e1'}`,
-                                boxShadow: '0 6px 18px rgba(15, 23, 42, 0.08)'
+                                border: `1.5px solid ${isDark ? '#4cac8d' : '#cbd5e1'}`,
+                                boxShadow: '0 6px 18px rgba(15, 24, 42, 0.08)'
                             }}
                         >
                             <IconArrowLeft size={19} />
@@ -194,7 +194,7 @@ export default function ProductDetailView({
                             alignItems: 'center',
                             gap: '8px',
                             backgroundColor: mintTint,
-                            border: `1px solid ${isDark ? 'rgba(90, 158, 124, 0.3)' : '#a7f3d0'}`,
+                            border: `1px solid ${isDark ? 'rgba(76, 172, 141, 0.3)' : '#9ffbde'}`,
                             color: theme.accentGreen,
                             padding: '8px 16px',
                             borderRadius: '9999px',
@@ -210,13 +210,13 @@ export default function ProductDetailView({
                         <div
                             className="km-modal-card"
                             style={{
-                                backgroundColor: '#2f7d5b',
+                                backgroundColor: '#1f8d6a',
                                 color: '#ffffff',
                                 padding: '8px 18px',
                                 borderRadius: '9999px',
                                 fontSize: '13px',
                                 fontWeight: '600',
-                                boxShadow: '0 8px 20px rgba(47, 125, 91, 0.35)'
+                                boxShadow: '0 8px 20px rgba(31, 141, 106, 0.35)'
                             }}
                         >
                             ✓ Tautan barang disalin
@@ -260,7 +260,7 @@ export default function ProductDetailView({
                                 position: 'absolute',
                                 bottom: '14px',
                                 right: '14px',
-                                backgroundColor: 'rgba(15, 23, 42, 0.65)',
+                                backgroundColor: 'rgba(15, 24, 42, 0.65)',
                                 backdropFilter: 'blur(6px)',
                                 color: '#ffffff',
                                 fontSize: '11.5px',
@@ -286,15 +286,15 @@ export default function ProductDetailView({
                                         width: '44px',
                                         height: '44px',
                                         borderRadius: '50%',
-                                        backgroundColor: isWishlisted ? '#2f7d5b' : 'rgba(255, 255, 255, 0.92)',
+                                        backgroundColor: isWishlisted ? '#1f8d6a' : 'rgba(255, 255, 255, 0.92)',
                                         backdropFilter: 'blur(8px)',
                                         border: 'none',
-                                        color: isWishlisted ? '#ffffff' : '#0f172a',
+                                        color: isWishlisted ? '#ffffff' : '#0f182a',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         cursor: 'pointer',
-                                        boxShadow: '0 6px 18px rgba(0,0,0,0.16)'
+                                        boxShadow: '0 6px 18px rgba(0, 0, 0,0.16)'
                                     }}
                                 >
                                     <IconShoppingCart size={19} />
@@ -315,10 +315,10 @@ export default function ProductDetailView({
                                             width: '42px', height: '42px', borderRadius: '50%',
                                             border: 'none',
                                             backgroundColor: 'rgba(255, 255, 255, 0.92)',
-                                            color: '#0f172a',
+                                            color: '#0f182a',
                                             cursor: 'pointer',
                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                            boxShadow: '0 6px 16px rgba(0,0,0,0.16)'
+                                            boxShadow: '0 6px 16px rgba(0, 0, 0,0.16)'
                                         }}
                                     >
                                         <IconChevronLeft size={19} />
@@ -335,10 +335,10 @@ export default function ProductDetailView({
                                             width: '42px', height: '42px', borderRadius: '50%',
                                             border: 'none',
                                             backgroundColor: 'rgba(255, 255, 255, 0.92)',
-                                            color: '#0f172a',
+                                            color: '#0f182a',
                                             cursor: 'pointer',
                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                            boxShadow: '0 6px 16px rgba(0,0,0,0.16)'
+                                            boxShadow: '0 6px 16px rgba(0, 0, 0,0.16)'
                                         }}
                                     >
                                         <IconChevronRight size={19} />
@@ -366,7 +366,7 @@ export default function ProductDetailView({
                                             borderRadius: '16px',
                                             overflow: 'hidden',
                                             cursor: 'pointer',
-                                            border: activeImgIndex === idx ? '2.5px solid #2f7d5b' : `1px solid ${theme.border}`,
+                                            border: activeImgIndex === idx ? '2.5px solid #1f8d6a' : `1px solid ${theme.border}`,
                                             opacity: activeImgIndex === idx ? 1 : 0.65,
                                             transition: 'all 0.2s ease',
                                             flexShrink: 0
@@ -467,7 +467,7 @@ export default function ProductDetailView({
                                     onClick={() => setActiveDetailTab('deskripsi')}
                                     className="km-chip"
                                     style={{
-                                        backgroundColor: activeDetailTab === 'deskripsi' ? '#2f7d5b' : subtleCard,
+                                        backgroundColor: activeDetailTab === 'deskripsi' ? '#1f8d6a' : subtleCard,
                                         color: activeDetailTab === 'deskripsi' ? '#ffffff' : theme.textMain,
                                         border: 'none',
                                         padding: '7px 15px',
@@ -481,7 +481,7 @@ export default function ProductDetailView({
                                     onClick={() => setActiveDetailTab('tips')}
                                     className="km-chip"
                                     style={{
-                                        backgroundColor: activeDetailTab === 'tips' ? '#2f7d5b' : subtleCard,
+                                        backgroundColor: activeDetailTab === 'tips' ? '#1f8d6a' : subtleCard,
                                         color: activeDetailTab === 'tips' ? '#ffffff' : theme.textMain,
                                         border: 'none',
                                         padding: '7px 15px',
@@ -579,7 +579,7 @@ export default function ProductDetailView({
                                     width: '46px',
                                     height: '46px',
                                     borderRadius: '50%',
-                                    background: 'linear-gradient(135deg, #5a9e7c 0%, #256b4c 100%)',
+                                    background: 'linear-gradient(135deg, #4cac8d 0%, #17795a 100%)',
                                     color: '#ffffff',
                                     fontWeight: '800',
                                     fontSize: '15px',
@@ -681,7 +681,7 @@ export default function ProductDetailView({
                                         onChange={(e) => setReviewText(e.target.value)}
                                         className="km-input"
                                         style={{
-                                            backgroundColor: isDark ? 'rgba(8, 20, 15, 0.65)' : '#f8fafc',
+                                            backgroundColor: isDark ? 'rgba(6, 22, 17, 0.65)' : '#f8fafc',
                                             border: `1px solid ${theme.border}`,
                                             color: theme.textMain,
                                             borderRadius: '9999px',

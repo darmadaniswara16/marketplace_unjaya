@@ -11,8 +11,8 @@ import { getInitials, presenceText } from '../utils/helpers';
 import { loadDemoThreads, appendDemoMessage, demoAutoReply, demoKey, isDemoKey, withDemoPresence } from '../utils/demoChat';
 
 const AVATAR_GRADIENTS = [
-    'linear-gradient(135deg, #2f7d5b 0%, #256b4c 100%)',
-    'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+    'linear-gradient(135deg, #1f8d6a 0%, #17795a 100%)',
+    'linear-gradient(135deg, #0e5ee9 0%, #0247c7 100%)',
     'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
     'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
     'linear-gradient(135deg, #ec4899 0%, #db2777 100%)'
@@ -202,7 +202,7 @@ export default function ChatModal({
 
     const safeTheme = {
         surfaceBg: theme?.surfaceBg || '#ffffff',
-        textMain: theme?.textMain || '#0f172a',
+        textMain: theme?.textMain || '#0f182a',
         border: theme?.border || '#e2e8f0'
     };
 
@@ -334,7 +334,7 @@ export default function ChatModal({
             style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(6, 15, 11, 0.72)',
+                backgroundColor: 'rgba(4, 17, 13, 0.72)',
                 backdropFilter: 'blur(8px)',
                 zIndex: 1350,
                 display: 'flex',
@@ -366,7 +366,7 @@ export default function ChatModal({
                             <div className="mk-chat-title-l">
                                 <span className="mk-chat-logo"><IconMessageCircle size={17} /></span>
                                 <span className="font-display">Chat</span>
-                                {allConversations.length > 0 && <span className="mk-badge" style={{ background: '#ecfdf5', color: '#256b4c' }}>{allConversations.length}</span>}
+                                {allConversations.length > 0 && <span className="mk-badge" style={{ background: '#ecfdf8', color: '#17795a' }}>{allConversations.length}</span>}
                             </div>
                             <button type="button" className="mk-chat-close" onClick={onClose} aria-label="Tutup chat">
                                 <IconX size={15} />

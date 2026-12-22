@@ -1,9 +1,11 @@
+import { API_BASE } from '../services/http';
 import { useEffect, useState } from 'react';
+import { IconEye, IconEyeOff } from './Icons';
 
 const MIN_PASSWORD_LENGTH = 8;
 
 function resolveApiRoot(apiBaseUrl) {
-    const raw = (apiBaseUrl || import.meta.env?.VITE_API_URL || 'http://localhost:5000').trim();
+    const raw = (apiBaseUrl || API_BASE).trim();
     const cleaned = raw.replace(/\/+$/, '');
     return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
 }
@@ -15,6 +17,7 @@ export default function ForgotPassword({ initialEmail = '', apiBaseUrl = '', onB
     const [email, setEmail] = useState(initialEmail);
     const [code, setCode] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
 
     const [mailSent, setMailSent] = useState(false);
     const [mode, setMode] = useState('');
@@ -81,7 +84,7 @@ export default function ForgotPassword({ initialEmail = '', apiBaseUrl = '', onB
 
                 const isSent = Boolean(data.mailSent);
                 setMailSent(isSent);
-                setDevOtp(!isSent && data.mode === 'local_mock' && data.devOtp ? String(data.devOtp) : '');
+                setDevOtp(data.devOtp ? String(data.devOtp) : '');
                 setCooldown(60);
                 setStep(nextStep);
                 setNote(data.message || (isSent ? 'Kode verifikasi telah dikirim.' : 'Mode simulasi lokal aktif.'));
@@ -147,7 +150,8 @@ export default function ForgotPassword({ initialEmail = '', apiBaseUrl = '', onB
                         : 'Verifikasi kode'
                 : 'Sandi sudah diganti';
 
-    const showDevOtp = step === 2 && !mailSent && mode === 'local_mock' && Boolean(devOtp);
+    // Tampilkan kode selama server mengirimkannya (hanya untuk uji coba / demo).
+    const showDevOtp = step === 2 && Boolean(devOtp);
 
     return (
         <div className="lp-forgot">
@@ -175,13 +179,13 @@ export default function ForgotPassword({ initialEmail = '', apiBaseUrl = '', onB
 
             {step === 2 && (
                 <p className="lp-info">
-                    Masukkan <strong>kode 6 digit</strong> yang dikirim ke email pemulihan kamu, lalu buat kata sandi baru. Kode berlaku 10 menit.
+                    Masukkan <strong>kode 6 digit</strong> {devOtp ? 'di bawah ini' : 'yang dikirim ke email pemulihan kamu'}, lalu buat kata sandi baru. Kode berlaku 10 menit.
                 </p>
             )}
 
             {showDevOtp && (
                 <p role="note" className="lp-dev-otp">
-                    Kode uji (email belum aktif): <strong>{devOtp}</strong>. Ketik kode ini di kolom di bawah.
+                    Kode untuk membuat sandi baru: <strong style={{ display: 'block', fontSize: 28, letterSpacing: 8 }}>{devOtp}</strong> Ketik kode ini di kolom di bawah.
                 </p>
             )}
 
@@ -211,8 +215,9 @@ export default function ForgotPassword({ initialEmail = '', apiBaseUrl = '', onB
                                 value={code}
                                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                             />
+                            <span className="lp-pass">
                             <input
-                                type="password"
+                                type={showPassword ? 'text' : 'password'}
                                 required
                                 minLength={MIN_PASSWORD_LENGTH}
                                 name="reset-new-password"
@@ -222,6 +227,16 @@ export default function ForgotPassword({ initialEmail = '', apiBaseUrl = '', onB
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                             />
+                                <button
+                                    type="button"
+                                    className="lp-pass-toggle"
+                                    onClick={() => setShowPassword((v) => !v)}
+                                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                    title={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                >
+                                    {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                                </button>
+                            </span>
                         </>
                     )}
 

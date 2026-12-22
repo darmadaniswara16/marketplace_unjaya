@@ -1,10 +1,10 @@
 function InfoModal({ isOpen, onClose, isDarkMode = false }) {
     if (!isOpen) return null;
-    const bgSurface = isDarkMode ? '#0f291e' : '#ffffff';
-    const borderCol = isDarkMode ? '#234735' : '#d1fae5';
-    const textMain = isDarkMode ? '#f0fdf4' : '#0f172a';
+    const bgSurface = isDarkMode ? '#0a2e23' : '#ffffff';
+    const borderCol = isDarkMode ? '#1c4e3e' : '#cefdee';
+    const textMain = isDarkMode ? '#f0fdf9' : '#0f182a';
     const textMuted = isDarkMode ? '#cbd5e1' : '#475569';
-    const titleCol = isDarkMode ? '#d4a935' : '#047857';
+    const titleCol = isDarkMode ? '#d4a935' : '#057753';
 
     return (
         <div
@@ -13,7 +13,7 @@ function InfoModal({ isOpen, onClose, isDarkMode = false }) {
             style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(6, 15, 11, 0.78)',
+                backgroundColor: 'rgba(4, 17, 13, 0.78)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

@@ -1,5 +1,7 @@
 // Pembungkus fetch untuk endpoint yang butuh login. Token diambil dari sesi yang tersimpan.
-export const API_BASE = (import.meta.env?.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+// Di komputer sendiri pakai backend port 5000; di hosting pakai domain yang sama (atau VITE_API_URL).
+const isLocal = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname);
+export const API_BASE = (import.meta.env?.VITE_API_URL ?? (isLocal ? `http://${location.hostname}:5000` : '')).replace(/\/+$/, '');
 
 export const SESSION_EXPIRED_EVENT = 'km_session_expired';
 

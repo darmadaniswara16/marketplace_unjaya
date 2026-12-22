@@ -114,59 +114,53 @@ export default function SellerProfileView({
                 </div>
             ) : (
                 <>
-                    <section className="mk-hero" aria-label={`Profil ${user.name}`}>
-                        <div className="mk-avatar">
+                    <div className="sp-layout">
+                    <aside className="sp-card" aria-label={`Profil ${user.name}`}>
+                        <div className="sp-cover" />
+                        <div className="sp-avatar">
                             {avatar ? <img src={avatar} alt={user.name} /> : getInitials(user.name)}
                         </div>
-                        <div>
+                        <div className="sp-body">
                             <h1 className="font-display">{isMe ? `${user.name} (Kamu)` : user.name}</h1>
-                            <div className="mk-hero-meta">
-                                <span>{user.prodi}</span>
-                                {user.fakultas && <span>{user.fakultas.replace(/\s*\([^)]*\)/, '')}</span>}
-                                {user.angkatan && <span>Angkatan {user.angkatan}</span>}
-                                {joined && <span>Bergabung {joined}</span>}
-                            </div>
                             {!isMe && (() => {
                                 const presence = user.demo ? demoPresence(user.name) : user;
                                 return <span className={`mk-presence${presence.online ? ' is-online' : ''}`}>{presenceText(presence)}</span>;
                             })()}
-                            <div className="mk-stats">
-                                <div className="mk-stat"><b>{active.length}</b><span>Sedang dijual</span></div>
-                                <div className="mk-stat"><b>{sold.length}</b><span>Sudah terjual</span></div>
+                            <div className="sp-stats">
+                                <div><b>{active.length}</b><span>Sedang dijual</span></div>
+                                <div><b>{sold.length}</b><span>Sudah terjual</span></div>
                             </div>
-                            <div className="mk-hero-actions">
+                            <dl className="sp-info">
+                                {[
+                                    ['Program studi', user.prodi],
+                                    ['Fakultas', user.fakultas?.replace(/\s*\([^)]*\)/, '')],
+                                    ['Angkatan', user.angkatan],
+                                    ['Bergabung', joined]
+                                ].filter(([, value]) => value).map(([label, value]) => (
+                                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                                ))}
+                            </dl>
+                            <div className="sp-actions">
                                 {isMe ? (
-                                    <>
-                                        <button
-                                            type="button"
-                                            className="km-btn km-btn-primary"
-                                            onClick={onEditProfile}
-                                        >
-                                            <IconShieldCheck size={16} />
-                                            <span>Edit Profil</span>
-                                        </button>
-                                    </>
+                                    <button type="button" className="sp-btn is-primary" onClick={onEditProfile}>
+                                        <IconShieldCheck size={17} />
+                                        <span>Edit Profil</span>
+                                    </button>
                                 ) : (
                                     <>
                                         <button
                                             type="button"
-                                            className="km-btn km-btn-primary"
+                                            className="sp-btn is-primary"
                                             onClick={() => onChatSeller?.(user.demo
                                                 ? { demo: true, name: user.name, prodi: user.prodi }
                                                 : { userId: user.id, name: user.name, prodi: user.prodi })}
                                         >
-                                            <IconMessageCircle size={16} />
-                                            <span>Chat</span>
+                                            <IconMessageCircle size={17} />
+                                            <span>Chat Penjual</span>
                                         </button>
                                         {user.whatsapp && (
-                                            <a
-                                                className="km-btn"
-                                                href={toWaLink(user.whatsapp, `Halo ${user.name}, saya lihat profilmu di LanjutPakai UNJAYA.`)}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                style={{ border: '1px solid #cfe0d5', background: '#fff', color: '#14321f', textDecoration: 'none' }}
-                                            >
-                                                <IconWhatsApp size={16} />
+                                            <a className="sp-btn" href={toWaLink(user.whatsapp, `Halo ${user.name}, saya lihat profilmu di LanjutPakai UNJAYA.`)} target="_blank" rel="noreferrer">
+                                                <IconWhatsApp size={17} />
                                                 <span>WhatsApp</span>
                                             </a>
                                         )}
@@ -174,8 +168,9 @@ export default function SellerProfileView({
                                 )}
                             </div>
                         </div>
-                    </section>
+                    </aside>
 
+                    <div className="sp-main">
                     <div className="mk-tabs" role="tablist">
                         <button type="button" role="tab" aria-selected={tab === 'active'} className={`mk-tab${tab === 'active' ? ' is-active' : ''}`} onClick={() => setTab('active')}>
                             Dijual<small>({active.length})</small>
@@ -210,6 +205,8 @@ export default function SellerProfileView({
                         <Pagination page={page} totalPages={totalPages} onChange={setPage} label="Halaman barang penjual" />
                         </>
                     )}
+                    </div>
+                    </div>
                 </>
             )}
         </div>

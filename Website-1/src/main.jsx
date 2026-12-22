@@ -4,6 +4,8 @@ import './index.css'
 import App from './App.jsx'
 import './lp.css'
 import './theme-blue.css'
+import './theme-clean.css'
+import './theme-cerah.css'
 import './fieldAlerts.js'
 
 createRoot(document.getElementById('root')).render(

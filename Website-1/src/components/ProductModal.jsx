@@ -42,7 +42,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
                 maxHeight: '90vh',
                 overflowY: 'auto',
                 position: 'relative',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+                boxShadow: '0 20px 40px rgba(0, 0, 0,0.4)',
                 color: theme.textMain,
                 padding: '24px'
             }}>
@@ -74,7 +74,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
                             position: 'relative',
                             width: '100%',
                             aspectRatio: '1 / 1',
-                            backgroundColor: '#0b1712',
+                            backgroundColor: '#091914',
                             borderRadius: '12px',
                             overflow: 'hidden',
                             border: `1px solid ${theme.border}`
@@ -87,8 +87,8 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
 
                             {images.length > 1 && (
                                 <>
-                                    <button onClick={prevImage} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(0,0,0,0.7)', color: '#fff', border: 'none', width: '30px', height: '30px', borderRadius: '50%', cursor: 'pointer' }}>‹</button>
-                                    <button onClick={nextImage} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(0,0,0,0.7)', color: '#fff', border: 'none', width: '30px', height: '30px', borderRadius: '50%', cursor: 'pointer' }}>›</button>
+                                    <button onClick={prevImage} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(0, 0, 0,0.7)', color: '#fff', border: 'none', width: '30px', height: '30px', borderRadius: '50%', cursor: 'pointer' }}>‹</button>
+                                    <button onClick={nextImage} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'rgba(0, 0, 0,0.7)', color: '#fff', border: 'none', width: '30px', height: '30px', borderRadius: '50%', cursor: 'pointer' }}>›</button>
                                 </>
                             )}
                         </div>
@@ -101,7 +101,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
                                     onClick={() => setActiveImgIndex(idx)}
                                     style={{
                                         width: '55px', height: '55px', borderRadius: '8px', overflow: 'hidden', cursor: 'pointer',
-                                        border: activeImgIndex === idx ? '2px solid #38bdf8' : `1px solid ${theme.border}`,
+                                        border: activeImgIndex === idx ? '2px solid #387ef8' : `1px solid ${theme.border}`,
                                         opacity: activeImgIndex === idx ? 1 : 0.6
                                     }}
                                 >
@@ -126,7 +126,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
                             {product.title}
                         </h2>
 
-                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#38bdf8' }}>
+                        <div style={{ fontSize: '24px', fontWeight: '800', color: '#387ef8' }}>
                             Rp{Number(product.price || 0).toLocaleString('id-ID')}
                         </div>
 
@@ -134,7 +134,7 @@ export default function ProductModal({ product, onClose, currentUser, onOpenAuth
                         <button
                             onClick={handleBuyOrChat}
                             style={{
-                                backgroundColor: '#2f7d5b', color: '#ffffff', border: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                                backgroundColor: '#1f8d6a', color: '#ffffff', border: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
                                 padding: '12px', borderRadius: '10px', fontWeight: '800', fontSize: '13.5px', cursor: 'pointer'
                             }}
                         >

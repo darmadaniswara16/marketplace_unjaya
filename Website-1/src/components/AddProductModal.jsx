@@ -1,3 +1,4 @@
+import { API_BASE } from '../services/http';
 import { useState, useRef } from 'react';
 import { IconImages, IconCheckCircle, IconChevronLeft, IconChevronRight, IconMapPin, IconTag, IconX } from './Icons';
 import { useFeedback } from './FeedbackProvider';
@@ -73,31 +74,31 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
 
     const palette = isDarkMode
         ? {
-            overlay: 'rgba(3, 10, 7, 0.72)',
-            surface: '#0c1f17',
-            surfaceElevated: '#12291f',
+            overlay: 'rgba(2, 11, 8, 0.72)',
+            surface: '#08231a',
+            surfaceElevated: '#0d2e23',
             fieldBg: 'rgba(255, 255, 255, 0.04)',
-            fieldBorder: 'rgba(167, 243, 208, 0.14)',
+            fieldBorder: 'rgba(159, 251, 222, 0.14)',
             textMain: '#f8fafc',
             textSoft: '#cbd5e1',
             textMuted: '#94a3b8',
-            accent: '#2f7d5b',
-            accentSoft: 'rgba(47, 125, 91, 0.14)',
-            accentText: '#86b89d',
+            accent: '#1f8d6a',
+            accentSoft: 'rgba(31, 141, 106, 0.14)',
+            accentText: '#7cc2ac',
             divider: 'rgba(255, 255, 255, 0.08)'
         }
         : {
-            overlay: 'rgba(15, 23, 42, 0.52)',
+            overlay: 'rgba(15, 24, 42, 0.52)',
             surface: '#ffffff',
             surfaceElevated: '#f8faf8',
             fieldBg: '#f6f8f7',
             fieldBorder: '#e2e8f0',
-            textMain: '#0f172a',
+            textMain: '#0f182a',
             textSoft: '#334155',
             textMuted: '#64748b',
-            accent: '#256b4c',
-            accentSoft: '#ecfdf5',
-            accentText: '#047857',
+            accent: '#17795a',
+            accentSoft: '#ecfdf8',
+            accentText: '#057753',
             divider: '#edf2f7'
         };
 
@@ -303,7 +304,7 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
             });
 
         try {
-            const response = await fetch('http://localhost:5000/api/products', {
+            const response = await fetch(`${API_BASE}/api/products`, {
                 method: 'POST',
                 headers: currentUser?.token ? { Authorization: `Bearer ${currentUser.token}` } : {},
                 body: dataToSend
@@ -422,7 +423,7 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
                     position: 'relative',
                     boxShadow: isDarkMode
                         ? '0 28px 70px rgba(0, 0, 0, 0.6)'
-                        : '0 24px 60px rgba(15, 23, 42, 0.16)',
+                        : '0 24px 60px rgba(15, 24, 42, 0.16)',
                     maxHeight: '92vh',
                     overflowY: 'auto'
                 }}
@@ -579,7 +580,7 @@ function AddProductForm({ isOpen, onClose, onProductAdded, currentUser, isDarkMo
                                                         height: '20px',
                                                         borderRadius: '50%',
                                                         border: 'none',
-                                                        backgroundColor: 'rgba(15, 23, 42, 0.78)',
+                                                        backgroundColor: 'rgba(15, 24, 42, 0.78)',
                                                         color: '#ffffff',
                                                         display: 'flex',
                                                         alignItems: 'center',

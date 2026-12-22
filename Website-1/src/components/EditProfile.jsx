@@ -1,3 +1,4 @@
+import { API_BASE } from '../services/http';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFeedback } from './FeedbackProvider';
@@ -34,7 +35,7 @@ export default function EditProfile({ user, onClose, onSaved }) {
         setBusy(true);
         setError('');
         try {
-            const res = await fetch('http://localhost:5000/api/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, email: user.email, avatarUrl: photo !== (user.avatarUrl || '') ? photo : undefined }) });
+            const res = await fetch(`${API_BASE}/api/profile`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, email: user.email, avatarUrl: photo !== (user.avatarUrl || '') ? photo : undefined }) });
             const data = await res.json();
             if (data.success) {
                 showToast({ type: 'success', title: 'Profil diperbarui' });

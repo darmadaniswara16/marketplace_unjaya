@@ -1,3 +1,4 @@
+import { API_BASE } from '../services/http';
 import ForgotPassword from './ForgotPassword';
 import { useState, useEffect } from 'react';
 import {
@@ -22,7 +23,7 @@ import { FAKULTAS_PRODI, ANGKATAN_OPTIONS, parseNpm, validateNpmAcademic } from 
 import { WA_HELP, cleanWaInput, isValidWa } from '../utils/helpers';
 
 const LOCAL_USERS_KEY = 'kampus_market_registered_users';
-const API_BASE_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const API_BASE_URL = API_BASE;
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     const { showToast, showPopup } = useFeedback();
@@ -147,7 +148,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
 
         if (hasLetter && hasNumber && hasSymbol && pwd.length >= 8) {
-            return { text: 'Sandi sangat kuat & aman', color: '#256b4c', level: 3 };
+            return { text: 'Sandi sangat kuat & aman', color: '#17795a', level: 3 };
         }
         return { text: 'Cukup baik — kombinasikan angka & simbol agar lebih kuat', color: '#d97706', level: 2 };
     };
@@ -357,10 +358,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         display: 'flex',
         alignItems: 'center',
         backgroundColor: focusedField === fieldName ? '#ffffff' : '#f8faf9',
-        border: `1.5px solid ${hasError ? '#f43f5e' : focusedField === fieldName ? '#2f7d5b' : '#dce7e1'}`,
+        border: `1.5px solid ${hasError ? '#f43f5e' : focusedField === fieldName ? '#1f8d6a' : '#dce1e7'}`,
         borderRadius: '15px',
         transition: 'all 0.2s ease',
-        boxShadow: focusedField === fieldName ? '0 0 0 4px rgba(47, 125, 91, 0.12)' : 'none',
+        boxShadow: focusedField === fieldName ? '0 0 0 4px rgba(31, 141, 106, 0.12)' : 'none',
         overflow: 'hidden'
     });
 
@@ -368,8 +369,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         {
             id: 'verified',
             icon: <IconShieldCheck size={19} />,
-            iconBg: 'rgba(110, 231, 183, 0.18)',
-            iconColor: '#86b89d',
+            iconBg: 'rgba(93, 248, 199, 0.18)',
+            iconColor: '#7cc2ac',
             title: 'Eksklusif Civitas UNJAYA',
             subtitle: 'Terhubung aman dengan sesama mahasiswa aktif'
         },
@@ -390,7 +391,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(9, 21, 16, 0.62)',
+                backgroundColor: 'rgba(7, 23, 18, 0.62)',
                 backdropFilter: 'blur(8px)',
                 zIndex: 1300,
                 display: 'flex',
@@ -404,15 +405,15 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                 onClick={(e) => e.stopPropagation()}
                 style={{
                     background: '#ffffff',
-                    border: '1px solid rgba(47, 125, 91, 0.22)',
+                    border: '1px solid rgba(31, 141, 106, 0.22)',
                     borderRadius: '28px',
                     width: '100%',
                     maxWidth: '850px',
                     display: 'flex',
                     overflow: 'hidden',
-                    color: '#0f172a',
+                    color: '#0f182a',
                     position: 'relative',
-                    boxShadow: '0 28px 70px rgba(6, 24, 17, 0.32)',
+                    boxShadow: '0 28px 70px rgba(2, 28, 20, 0.32)',
                     maxHeight: '92vh'
                 }}
             >
@@ -422,7 +423,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                     style={{
                         width: '355px',
                         flexShrink: 0,
-                        background: 'linear-gradient(160deg, rgba(4, 48, 36, .88), rgba(6, 95, 70, .78)), url("/Gedung%20unjaya.jpeg") center / cover no-repeat',
+                        background: 'linear-gradient(160deg, rgba(2, 50, 35, .88), rgba(4, 97, 68, .78)), url("/Gedung%20unjaya.jpeg") center / cover no-repeat',
                         padding: '36px 30px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -506,7 +507,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                             style={{
                                 fontSize: '13.5px',
                                 lineHeight: '1.68',
-                                color: 'rgba(236, 253, 245, 0.88)',
+                                color: 'rgba(236, 253, 248, 0.88)',
                                 margin: 0,
                                 fontWeight: '400'
                             }}
@@ -561,7 +562,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         <div style={{ fontSize: '12.5px', color: '#ffffff', fontWeight: '700', lineHeight: '1.3' }}>
                                             {b.title}
                                         </div>
-                                        <div style={{ fontSize: '11.5px', color: 'rgba(236, 253, 245, 0.8)', lineHeight: '1.4', marginTop: '2px' }}>
+                                        <div style={{ fontSize: '11.5px', color: 'rgba(236, 253, 248, 0.8)', lineHeight: '1.4', marginTop: '2px' }}>
                                             {b.subtitle}
                                         </div>
                                     </div>
@@ -635,9 +636,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                 fontWeight: '700',
                                 cursor: 'pointer',
                                 transition: 'all 0.22s ease',
-                                backgroundColor: isLoginMode ? '#256b4c' : 'transparent',
+                                backgroundColor: isLoginMode ? '#17795a' : 'transparent',
                                 color: isLoginMode ? '#ffffff' : '#475569',
-                                boxShadow: isLoginMode ? '0 4px 12px rgba(5, 150, 105, 0.26)' : 'none'
+                                boxShadow: isLoginMode ? '0 4px 12px rgba(6, 149, 104, 0.26)' : 'none'
                             }}
                         >
                             Masuk
@@ -653,9 +654,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                 fontWeight: '700',
                                 cursor: 'pointer',
                                 transition: 'all 0.22s ease',
-                                backgroundColor: !isLoginMode ? '#256b4c' : 'transparent',
+                                backgroundColor: !isLoginMode ? '#17795a' : 'transparent',
                                 color: !isLoginMode ? '#ffffff' : '#475569',
-                                boxShadow: !isLoginMode ? '0 4px 12px rgba(5, 150, 105, 0.26)' : 'none'
+                                boxShadow: !isLoginMode ? '0 4px 12px rgba(6, 149, 104, 0.26)' : 'none'
                             }}
                         >
                             Daftar Akun
@@ -664,7 +665,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
                     {/* Heading Form */}
                     <div style={{ marginBottom: '20px' }}>
-                        <h3 className="font-display" style={{ margin: '0 0 6px 0', fontSize: '21px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.015em' }}>
+                        <h3 className="font-display" style={{ margin: '0 0 6px 0', fontSize: '21px', fontWeight: '800', color: '#0f182a', letterSpacing: '-0.015em' }}>
                             {isLoginMode ? 'Masuk ke Akun Mahasiswa' : 'Buat Akun Mahasiswa Baru'}
                         </h3>
                         <p style={{ fontSize: '13px', color: '#64748b', margin: 0, lineHeight: '1.5' }}>
@@ -710,7 +711,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             style={{
                                                 height: '5px',
                                                 borderRadius: '9999px',
-                                                backgroundColor: isDone || isActive ? '#2f7d5b' : '#e2e8f0',
+                                                backgroundColor: isDone || isActive ? '#1f8d6a' : '#e2e8f0',
                                                 transition: 'background-color 0.3s ease'
                                             }}
                                         />
@@ -718,7 +719,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             style={{
                                                 fontSize: '11.5px',
                                                 fontWeight: isActive ? '700' : '600',
-                                                color: isActive ? '#256b4c' : isDone ? '#047857' : '#64748b',
+                                                color: isActive ? '#17795a' : isDone ? '#057753' : '#64748b',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px'
@@ -733,7 +734,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <form onSubmit={handleSubmit} noValidate autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         {/* ================= MODE LOGIN ================= */}
                         {isLoginMode && (
                             <>
@@ -742,12 +743,15 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         Nomor Pokok Mahasiswa (NPM)
                                     </label>
                                     <div style={getFieldWrapperStyle('loginNpm')}>
-                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginNpm' ? '#256b4c' : '#64748b', display: 'flex' }}>
+                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginNpm' ? '#17795a' : '#64748b', display: 'flex' }}>
                                             <IconIdCard size={17} />
                                         </span>
                                         <input
                                             type="text"
                                             name="loginNpm"
+                                            autoComplete="off"
+                                            data-lpignore="true"
+                                            data-1p-ignore
                                             placeholder="Contoh: 252103002"
                                             value={formData.loginNpm}
                                             onChange={handleChange}
@@ -759,7 +763,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '14px',
                                                 outline: 'none',
                                                 minWidth: 0
@@ -770,9 +774,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '0 13px',
                                                 fontSize: '11.5px',
                                                 fontWeight: '600',
-                                                color: '#047857',
-                                                backgroundColor: '#ecfdf5',
-                                                borderLeft: '1px solid #d1fae5',
+                                                color: '#057753',
+                                                backgroundColor: '#ecfdf8',
+                                                borderLeft: '1px solid #cefdee',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 height: '44px',
@@ -790,12 +794,15 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         Kata Sandi
                                     </label>
                                     <div style={getFieldWrapperStyle('loginPassword')}>
-                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginPassword' ? '#256b4c' : '#64748b', display: 'flex' }}>
+                                        <span style={{ paddingLeft: '14px', color: focusedField === 'loginPassword' ? '#17795a' : '#64748b', display: 'flex' }}>
                                             <IconLock size={16} />
                                         </span>
                                         <input
                                             type={showPassword ? 'text' : 'password'}
                                             name="password"
+                                            autoComplete="new-password"
+                                            data-lpignore="true"
+                                            data-1p-ignore
                                             placeholder="Masukkan kata sandimu"
                                             value={formData.password}
                                             onChange={handleChange}
@@ -807,7 +814,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '14px',
                                                 outline: 'none'
                                             }}
@@ -874,7 +881,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '14px',
                                                 outline: 'none'
                                             }}
@@ -886,7 +893,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         </span>
                                     )}
                                     {npmTaken && !isRegisterNpmInvalid && (
-                                        <span role="alert" style={{ fontSize: '12px', fontWeight: 700, color: '#b45309', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '10px', padding: '7px 10px', marginTop: '7px', display: 'block' }}>
+                                        <span role="alert" style={{ fontSize: '12px', fontWeight: 700, color: '#b45309', background: '#f0f4fa', border: '1px solid #fcd34d', borderRadius: '10px', padding: '7px 10px', marginTop: '7px', display: 'block' }}>
                                             ⚠️ NPM {formData.registerNpm} sudah terdaftar. Silakan masuk dengan akun tersebut.
                                         </span>
                                     )}
@@ -914,7 +921,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '14px',
                                                 outline: 'none'
                                             }}
@@ -979,8 +986,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             padding: '12px 14px',
                                             borderRadius: '15px',
                                             backgroundColor: '#f8faf9',
-                                            border: '1.5px solid #dce7e1',
-                                            color: '#0f172a',
+                                            border: '1.5px solid #dce1e7',
+                                            color: '#0f182a',
                                             fontSize: '13.5px'
                                         }}
                                     >
@@ -1004,8 +1011,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                             padding: '12px 14px',
                                             borderRadius: '15px',
                                             backgroundColor: '#f8faf9',
-                                            border: '1.5px solid #dce7e1',
-                                            color: '#0f172a',
+                                            border: '1.5px solid #dce1e7',
+                                            color: '#0f182a',
                                             fontSize: '13.5px'
                                         }}
                                     >
@@ -1029,8 +1036,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 borderRadius: '15px',
                                                 backgroundColor: '#f8faf9',
-                                                border: '1.5px solid #dce7e1',
-                                                color: '#0f172a',
+                                                border: '1.5px solid #dce1e7',
+                                                color: '#0f182a',
                                                 fontSize: '13.5px'
                                             }}
                                         >
@@ -1061,7 +1068,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                     padding: '12px 10px',
                                                     background: 'transparent',
                                                     border: 'none',
-                                                    color: '#0f172a',
+                                                    color: '#0f182a',
                                                     fontSize: '13.5px',
                                                     outline: 'none'
                                                 }}
@@ -1078,9 +1085,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                         lineHeight: 1.5,
                                         padding: '9px 12px',
                                         borderRadius: '12px',
-                                        color: npmAcademicError ? '#8f2f27' : '#14532d',
-                                        backgroundColor: npmAcademicError ? '#fff1ef' : '#ecf7f0',
-                                        border: `1px solid ${npmAcademicError ? '#efb3ac' : '#b7dcc6'}`
+                                        color: npmAcademicError ? '#8f2f27' : '#076044',
+                                        backgroundColor: npmAcademicError ? '#fff1ef' : '#ecf7f4',
+                                        border: `1px solid ${npmAcademicError ? '#efb3ac' : '#b0e3d3'}`
                                     }}
                                 >
                                     {npmAcademicError || `NPM ${formData.registerNpm} sesuai dengan angkatan ${formData.angkatan} dan prodi ${formData.prodi}.`}
@@ -1151,7 +1158,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '13.5px',
                                                 outline: 'none'
                                             }}
@@ -1181,7 +1188,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '13.5px',
                                                 outline: 'none'
                                             }}
@@ -1230,7 +1237,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                                                 padding: '12px 12px',
                                                 background: 'transparent',
                                                 border: 'none',
-                                                color: '#0f172a',
+                                                color: '#0f182a',
                                                 fontSize: '13.5px',
                                                 outline: 'none'
                                             }}
